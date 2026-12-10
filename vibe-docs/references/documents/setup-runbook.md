@@ -20,6 +20,16 @@ Arquitetura (stack, componentes, persistência), integrações externas (para sa
 ## Skills opcionais
 [só se `SKILLS-RECOMENDADAS.md` existir: uma linha apontando para ele. Nenhuma skill é instalada como parte do setup — a instalação é decisão do usuário]
 
+## Operar as sessões do Claude Code
+[guia para a pessoa — o agente não o lê. Cada linha é uma decisão que economiza contexto:]
+- Uma tarefa por sessão: tarefa pronta (verificação passou, backlog marcado, `STATE.md` e `LEARNINGS.md` gravados, commit), `/clear`. O estado está em arquivo, nada se perde.
+- `/context` mostra o que ocupa a janela; `/usage` mostra o que consome o plano; a barra de status pode exibir o uso do contexto continuamente. Passou de metade da janela, termine a tarefa em curso e abra sessão nova (heurística, não regra do produto).
+- Antes de abrir a sessão, leia o `Modo:` da tarefa no `STATE.md`: ajuste `/model` e `/effort` ao esforço indicado (leve, normal, pesado). Tarefa com `plano sim`: o agente apresenta o plano e espera você aprovar; leia o plano, não aprove no automático.
+- Cache de prompt: o `CLAUDE.md` é lido no início da sessão — editá-lo no meio dela não tem efeito até o próximo `/clear`. E a primeira mensagem depois de uma pausa longa reprocessa todo o contexto. Vai pausar por muito tempo? Garanta que o estado está gravado e comece sessão nova, em vez de retomar uma conversa grande.
+- Ao fim de cada tarefa, cole na coluna "Custo" do `docs/CONTEXT-LOG.md` o que o `/usage` mostrou. `python scripts/vibe-docs/context_log_report.py docs` resume; se muitas tarefas aparecem como refeitas, corte menos contexto, não mais.
+- Execução sem supervisão (scripts, agendamentos, CI): sempre com teto — `--max-turns` e `--max-budget-usd` (confira os nomes atuais em `claude --help`). Subagents do kit já têm `maxTurns`.
+- Ferramentas de terceiros (grafo do código, memória entre sessões) só depois de aprovadas — ver `SKILLS-RECOMENDADAS.md`.
+
 ## Variáveis de Ambiente
 
 | Variável | Obrigatória | Descrição | Exemplo (nunca um valor real) |
@@ -37,7 +47,7 @@ Arquitetura (stack, componentes, persistência), integrações externas (para sa
 | Build de produção | |
 
 ## Estrutura de Pastas
-[o mapa do repositório, com uma linha sobre o que vive em cada pasta principal — é o que evita um agente criar arquivo no lugar errado]
+[o mapa do repositório, com uma linha sobre o que vive em cada pasta principal — é o que evita um agente criar arquivo no lugar errado. Inclui `docs/`, `.claude/` (settings, rules, agents) e `scripts/`; a coluna "Pasta" de "Módulos e Fronteiras" da arquitetura sai daqui]
 
 ## Dados Iniciais
 [como popular o banco pra desenvolvimento — seeds, fixtures, usuário admin inicial]
@@ -57,6 +67,8 @@ Para cada Princípio Não-Negociável (seção 20 do Blueprint) e para cada item
 | Suíte de testes verde antes de concluir | Comando único de verificação, rodando no CI a cada commit ou PR |
 | Formatação e lint | Verificação automática ao salvar ou no CI, não revisão manual |
 | Segredo nunca commitado | `.env` fora do versionamento e varredura de segredos no CI |
+| Agente não lê build, lockfile, gerado nem `.env` | `permissions.deny` de `Read` em `.claude/settings.json` (kit de contexto) |
+| Arquivo de código não passa do teto de tamanho | `scripts/check-file-size.sh` no comando de verificação e no CI |
 | Princípio inviolável que tem teste correspondente | Esse teste roda junto com a suíte, não separado |
 | Tarefa só é dada como concluída com a verificação passando | Além da rotina de fim de tarefa do `CLAUDE.md`, um gancho do Claude Code que roda a verificação quando o agente termina de responder |
 | Bug corrigido não volta | O teste de regressão fica na suíte, que roda no CI |

@@ -38,6 +38,12 @@ Isso segue o mesmo princípio de `questioning.md` (toda pergunta vem com um palp
 
 Se a leitura do código revelar algo que conflita com o que o usuário acabou de descrever — por exemplo, o usuário diz que "qualquer profissional pode cancelar", mas o código atual só permite pra quem criou a reserva — trate isso como uma contradição, com o mesmo tratamento descrito em `methodology.md`: aponte na hora, não decida sozinho qual versão vale. Pode ser que o usuário esteja pedindo justamente para mudar esse comportamento, e é importante saber qual dos dois casos é esse antes de registrar qualquer coisa no Blueprint.
 
+## Arquivos grandes e acoplamento
+
+Na mesma varredura, meça o que vai encarecer a implementação assistida por IA: quantos arquivos de código passam do teto de tamanho que o projeto vai adotar (palpite: 500 linhas; ver `documents/context-architecture.md`) e quais são os maiores, e se há módulos com fronteira clara ou tudo importa de tudo. Um `wc -l` ordenado por tamanho basta; não precisa ler o código.
+
+Registre o resultado na seção 13 do Blueprint como restrição herdada, em duas linhas: quantos arquivos passam do teto e quais são os cinco piores. Isso alimenta duas decisões depois: a Onda 0 do Plano de Desenvolvimento (preparar a base) e o `.size-allowlist`, que impede o legado de crescer enquanto não é dividido. Não proponha refatorar tudo — o objetivo é que cada tarefa leia e altere uma pasta, não que o código fique bonito.
+
 ## Registrando no Blueprint
 
 Quando o projeto partir de código existente, registre isso na seção 13 do `PROJECT.md` (Requisitos Técnicos Iniciais) — a stack, as convenções e as entidades já existentes não são escolha do projeto novo, são restrição herdada. Isso também evita que a etapa de Files-Gen (em especial `architecture.md` e `data-model.md`) proponha uma tecnologia ou modelagem diferente da que já está em uso: ambos os arquivos já dão prioridade ao que a seção 13 do Blueprint declarar.

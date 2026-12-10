@@ -25,7 +25,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _common import (  # noqa: E402
     PROJECT_FILENAME,
+    SPLITTABLE_DOCS,
     blueprint_ids,
+    doc_text_with_parts,
     extract_ids,
     field_value,
     prefix_of,
@@ -68,7 +70,13 @@ def main():
 
     blueprint = read(files[PROJECT_FILENAME])
     defined = blueprint_ids(blueprint)
-    doc_ids = {n: extract_ids(read(p)) for n, p in files.items() if n != PROJECT_FILENAME}
+    doc_ids = {}
+    for n, p in files.items():
+        if n == PROJECT_FILENAME:
+            continue
+        # Documento dividido em partes (NOME-MODULO.md): o índice e as partes
+        # valem como um documento só.
+        doc_ids[n] = extract_ids(doc_text_with_parts(files, n) if n in SPLITTABLE_DOCS else read(p))
 
     print(f"📁 Projeto: {project_dir}")
     gaps, skipped = [], set()

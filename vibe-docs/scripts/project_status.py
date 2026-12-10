@@ -18,7 +18,7 @@ from pathlib import Path
 # pasta do script do sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _common import PROJECT_FILENAME, project_files, read, section_body
+from _common import PROJECT_FILENAME, locate_kit_root, project_files, read, section_body
 
 # padrão de arquivo esperado -> rótulo de exibição
 # "*" no padrão indica que múltiplas instâncias são normais (ex.: uma Feature
@@ -43,9 +43,11 @@ DOCUMENT_TYPES = {
     "BACKLOG.md": "Backlog",
     "TEST-STRATEGY.md": "Test Strategy",
     "SETUP-RUNBOOK.md": "Setup & Runbook",
+    "CONTEXT-MAP.md": "Context Map (roteamento de contexto)",
     "SKILLS-RECOMENDADAS.md": "Skills recomendadas (opcional)",
     "STATE.md": "STATE.md (estado da implementação)",
     "LEARNINGS.md": "LEARNINGS.md (aprendizados da implementação)",
+    "CONTEXT-LOG.md": "CONTEXT-LOG.md (custo de contexto por tarefa)",
     "CLAUDE.md": "CLAUDE.md (contrato do agente)",
 }
 
@@ -91,6 +93,19 @@ def main():
         else:
             mark = "✅" if pattern.upper() in existing else "⬜"
             print(f"  {mark} {label}")
+
+    kit_root = locate_kit_root(project_dir)
+    print("\nKit de contexto (.claude/):")
+    if kit_root is None:
+        print("  ⬜ ausente — rode a geração do CONTEXT-MAP/kit (references/documents/context-architecture.md)")
+    else:
+        kit = kit_root / ".claude"
+        n_rules = len(list((kit / "rules").glob("*.md"))) if (kit / "rules").is_dir() else 0
+        n_agents = len(list((kit / "agents").glob("*.md"))) if (kit / "agents").is_dir() else 0
+        print(f"  {'✅' if (kit / 'settings.json').exists() else '⬜'} settings.json")
+        print(f"  {'✅' if n_rules else '⬜'} regras por caminho ({n_rules})")
+        print(f"  {'✅' if n_agents else '⬜'} subagents ({n_agents})")
+        print(f"  {'✅' if (kit_root / 'scripts' / 'check-file-size.sh').exists() else '⬜'} check-file-size.sh")
 
     lines = read(files[PROJECT_FILENAME]).splitlines()
 

@@ -1,6 +1,6 @@
 # Scripts
 
-Seis verificadores em `vibe-docs/scripts/`, mais `_common.py`, o módulo que eles compartilham (não é um comando). Python 3.8+, só biblioteca padrão. A skill os roda sozinha nos momentos certos; você também pode rodá-los à mão.
+Seis verificadores, três ferramentas de contexto e um montador de pacote em `vibe-docs/scripts/`, mais `_common.py`, o módulo que eles compartilham (não é um comando). Python 3.8+, só biblioteca padrão. A skill os roda sozinha nos momentos certos; você também pode rodá-los à mão.
 
 Todos recebem a pasta que contém o `PROJECT.md`. Funcionam nos dois layouts: tudo numa pasta só, durante a documentação, ou `CLAUDE.md` na raiz do repositório com o restante em `docs/`, depois do handoff (nesse caso, passe `docs/`; o `CLAUDE.md` é encontrado na pasta acima).
 
@@ -18,6 +18,9 @@ Os verificadores saem com **0** quando está tudo certo e **1** quando encontram
 | `check_coverage.py` | Alguma decisão nunca chegou aos documentos onde é obrigatória? | Ao terminar um documento agregador e ao fim de toda alteração de decisão |
 | `project_status.py` | Como está o projeto? | Ao retomar um projeto e em pedidos de status |
 | `handoff_check.py` | Dá para entregar ao Claude Code? | Ao terminar o `CLAUDE.md` e antes da implementação |
+| `context_budget.py` | Quanto carrega em toda sessão e o que podar? | No handoff e ao fechar cada onda |
+| `context_log_report.py` | O contexto está economizando sem refazer trabalho? | Ao fechar a onda ou sob demanda |
+| `build_handoff_pack.py` | Como fica o repositório final? | No handoff |
 
 ## `find_references.py <pasta> <ID>`
 
@@ -56,6 +59,22 @@ Verificação pré-entrega. **Bloqueia** quando:
 - o `CLAUDE.md` aponta para um arquivo que não existe.
 
 **Avisa**, sem bloquear, quando falta um documento recomendado (Data Model, Business Rules, API Spec, Development Plan), quando o `CLAUDE.md` passa de 200 linhas ou começa com frontmatter, quando ele importa com `@` algo além de `STATE.md` e `LEARNINGS.md`, e quando um documento técnico existe mas sua área na seção 19 segue PENDENTE.
+
+## `context_budget.py <pasta>`
+
+Mede o que o Claude Code carrega em toda sessão (tokens estimados em caracteres ÷ 4; orçamento de ~6 mil). **Bloqueia** quando o `CLAUDE.md` importa documento grande com `@` ou estoura o orçamento. **Avisa** de documento acima de ~400 linhas, `CONTEXT-MAP.md` ausente ou acima de 150 linhas, regras acima de 60 linhas, subagent sem `maxTurns` ou com marcador `[[...]]` esquecido, mais de cinco skills de projeto e hook de leitura configurado sem o script.
+
+## `context_log_report.py <pasta>`
+
+Resume o `CONTEXT-LOG.md`: custo, compactações, tarefas refeitas e leituras fora do `Contexto:`.
+
+## `build_handoff_pack.py <pasta> <saída> [--zip] [--force]`
+
+Roda o `handoff_check`, monta o layout final (`CLAUDE.md` e `.claude/` na raiz, `scripts/`, documentos em `docs/`), copia os relatórios para `scripts/vibe-docs/` e gera o zip.
+
+## Kit de contexto (`assets/context-kit/`)
+
+Copiado para o projeto, não executado pela skill: `check-file-size.sh` (limite de tamanho com ratchet), `filter-test-output.sh` e o hook `log-reads.sh` (opcionais, precisam de `jq`) e `reads_report.py`.
 
 ## `_common.py`
 

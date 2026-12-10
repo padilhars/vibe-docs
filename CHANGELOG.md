@@ -1,5 +1,29 @@
 # Changelog — Vibe-Docs
 
+## v3.3
+Contexto sob demanda: os projetos gerados passam a nascer com uma arquitetura que impede o custo do Claude Code de crescer junto com o código. Motivo: no primeiro uso real, o contexto acumulava código, documentação, histórico e saídas de ferramentas, e cada pergunta pequena custava a janela inteira. Detalhes em [docs/contexto-sob-demanda.md](docs/contexto-sob-demanda.md).
+
+**Arquitetura de contexto (cinco frentes)**
+- **Módulos pequenos**: seção "Módulos e Fronteiras" na arquitetura; limite de tamanho de arquivo decidido com o usuário, gravado na seção 21 e verificado por `check-file-size.sh` (com `.size-allowlist` que só diminui). Documentos acima de ~400 linhas se dividem por módulo.
+- **`CONTEXT-MAP.md`** e campos `Contexto:` e `Modo:` em cada tarefa do backlog: o que abrir e se a tarefa exige plano aprovado antes de editar.
+- **"Como ler o projeto" no `CLAUDE.md`**, mais `Compact instructions`; o que não pode depender do modelo vai para `.claude/settings.json` (`permissions.deny` de leitura de build, lockfiles e `.env`).
+- **Subagents** `test-runner`, `spec-reader` e `rules-reviewer`, com `maxTurns` e sem permissão de editar; `.claude/rules/` por módulo, carregadas só ao ler arquivos do caminho.
+- **Controle da sessão**: guia no runbook (uma tarefa por sessão, `/clear`, cache de prompt, `/context`, `/usage`), skills de projeto só para tarefa repetida 3 vezes ou mais (máx. 5).
+
+**Medição e qualidade**
+- **`CONTEXT-LOG.md`** (uma linha por tarefa: modo, subagents, compactação, refeito, custo) e `context_log_report.py`. Tarefa refeita pesa mais que custo baixo.
+- Hook opcional de registro de leituras e `reads_report.py`, comparando o lido com o `Contexto:`.
+- `context_budget.py`: orçamento do que carrega em toda sessão, `@` imports, documentos grandes, regras, agentes e skills; roda no fechamento de cada onda e **propõe** podas, nunca poda sozinho.
+- `handoff_check.py` passou a exigir "Como ler o projeto" no `CLAUDE.md` e a avisar de tarefa crítica marcada como leve ou sem plano.
+- `build_handoff_pack.py` monta o repositório final (layout e zip).
+
+**Ferramentas de terceiros**: `SKILLS-RECOMENDADAS.md` avalia sempre Graphify, claude-mem, Ponytail e plugins de inteligência de código. Pesquisa na hora, nada instalado sem aprovação, e claude-mem não é recomendado por padrão com dado pessoal ou sensível.
+
+**Mudanças**
+- `LEARNINGS.md` cai de 100 para 60 linhas; aprendizado de módulo vai para a regra do módulo.
+- Projeto já documentado migra pedindo "migrar para contexto sob demanda", sem refazer o Concept nem tocar no Blueprint.
+- `docs/contexto-sob-demanda.md` é uma página nova do manual.
+
 ## v3.2
 Revisão completa da skill (leitura de todos os arquivos, execução dos scripts e simulação de uso de ponta a ponta num projeto fictício), mais três funcionalidades novas.
 

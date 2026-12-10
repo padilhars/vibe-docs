@@ -11,7 +11,7 @@ Junto com o `LEARNINGS.md`, é um dos dois arquivos que a vibe-docs cria para **
 
 Três consequências:
 - **É sobrescrito, nunca acumulado.** Estado é o agora. O histórico fica no git — se este arquivo virar um diário, ninguém lê e ele para de cumprir a função.
-- **Cabe numa tela.** Ele é importado com `@` pelo `CLAUDE.md`, ou seja, carregado inteiro em toda sessão. Se não couber numa tela, virou relatório: corte.
+- **Cabe numa tela (~40 linhas).** Ele é importado com `@` pelo `CLAUDE.md`, ou seja, carregado inteiro em toda sessão. Se não couber numa tela, virou relatório: corte.
 - **Não leva frontmatter nem versão.** Não é derivado de uma versão do Blueprint, e os scripts o deixam fora da comparação de versões.
 
 ## Insumos necessários
@@ -31,7 +31,7 @@ Backlog (primeira tarefa da fase atual) e seção 22 do Blueprint. Gere junto co
 [as 3 a 5 últimas, com ID. As antigas saem daqui — o backlog guarda o status completo.]
 
 ## Próximas
-[as 2 ou 3 seguintes, na ordem do backlog]
+[as 2 ou 3 seguintes, na ordem do backlog, cada uma com o `Modo:` dela (ex.: `TASK-014 — pesado · plano`) — é o que a pessoa lê para ajustar modelo e esforço antes de abrir a sessão]
 
 ## Bloqueios
 [o que impede o avanço e de quem depende. Vazio é o estado normal.]

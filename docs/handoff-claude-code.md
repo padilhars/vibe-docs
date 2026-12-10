@@ -1,6 +1,6 @@
 # Do Blueprint ao Claude Code
 
-O fim do pipeline é um repositório de código onde o Claude Code implementa sem precisar adivinhar. Quatro peças fazem isso funcionar.
+O fim do pipeline é um repositório de código onde o Claude Code implementa sem precisar adivinhar. Quatro peças fazem isso funcionar, mais a camada de [contexto sob demanda](contexto-sob-demanda.md), que mantém o custo sob controle.
 
 ## 1. `CLAUDE.md` — o contrato
 
@@ -13,6 +13,7 @@ Não é documentação: é um contrato de comportamento, com menos de 200 linhas
 - **Precedência quando os documentos discordam**: decisão do usuário na sessão → `PROJECT.md` → derivados → código existente. Em conflito que envolva regra de negócio, permissão ou dado pessoal, o agente **para e pergunta**;
 - **Limites de escopo**: o que não implementar nesta fase, tirado da seção 22;
 - **Nunca faça**: enfraquecer teste, adicionar dependência sem aprovação, engolir erro, refatorar fora de escopo, validar só no cliente;
+- **Como ler o projeto**: achar o trecho antes de abrir, nunca abrir o Blueprint inteiro, delegar volume a subagents; e **Compact instructions** para o que sobrevive à compactação;
 - **Documentação de referência**: o caminho de cada documento profundo e a situação em que ele deve ser aberto.
 
 ### Por que só dois imports
@@ -28,7 +29,9 @@ Fixa em todo `CLAUDE.md`, executada a cada tarefa, não ao fim da sessão (uma s
 3. marcar a tarefa como concluída no `BACKLOG.md`;
 4. sobrescrever o `STATE.md` com a situação nova;
 5. registrar no `LEARNINGS.md` o que a tarefa ensinou, ou nada, se nada;
-6. fazer o commit.
+6. registrar a tarefa no `CONTEXT-LOG.md`;
+7. fazer o commit;
+8. ao fechar uma onda, rodar `context_budget.py` e propor podas.
 
 ### O protocolo de bug
 
@@ -46,7 +49,7 @@ Tarefa em andamento, concluídas recentes, próximas, bloqueios, questões em ab
 
 ## 3. `LEARNINGS.md` — o que a implementação ensinou
 
-O `STATE.md` diz *onde* o trabalho está; o `LEARNINGS.md` guarda *o que se aprendeu* fazendo: armadilhas do ambiente, padrões estabelecidos, o que não funcionou e decisões técnicas de implementação. É curado, não um diário: tem limite de 100 linhas e as regras de manutenção ficam no topo do próprio arquivo.
+O `STATE.md` diz *onde* o trabalho está; o `LEARNINGS.md` guarda *o que se aprendeu* fazendo: armadilhas do ambiente, padrões estabelecidos, o que não funcionou e decisões técnicas de implementação. É curado, não um diário: tem limite de 60 linhas e as regras de manutenção ficam no topo do próprio arquivo.
 
 O Claude Code tem memória automática, mas ela fica na máquina de quem rodou a sessão. O `LEARNINGS.md` fica no repositório: é versionado, revisável e vale para qualquer pessoa ou máquina que continue o projeto. Os dois se complementam.
 

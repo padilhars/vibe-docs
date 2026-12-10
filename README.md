@@ -7,7 +7,7 @@
 
 Skill do Claude que transforma uma ideia de sistema em documentação estruturada e rastreável, pronta para orientar desenvolvimento assistido por IA (*vibe coding*) no Claude Code.
 
-> Você traz o problema e a ideia. A skill conduz a descoberta, consolida tudo num `PROJECT.md` — a fonte única de verdade — e projeta dele até 23 documentos especializados, terminando num `CLAUDE.md` que o Claude Code carrega sozinho e que já traz a rotina de fim de tarefa e o protocolo de bug.
+> Você traz o problema e a ideia. A skill conduz a descoberta, consolida tudo num `PROJECT.md` — a fonte única de verdade — e projeta dele até 23 documentos especializados, terminando num `CLAUDE.md` que o Claude Code carrega sozinho e que já traz a rotina de fim de tarefa e o protocolo de bug. O projeto nasce com **contexto sob demanda**: mapa de leitura, regras por módulo e subagents, para o custo não crescer junto com o código.
 
 ## Por que existe
 
@@ -40,7 +40,7 @@ A transição entre etapas é sempre sua. Guia completo em [docs/guia-de-uso.md]
 | UX | UX Spec |
 | Técnico | Architecture, Domain Model, Data Model, API Spec, Integration Spec, Security Spec, NFR |
 | Desenvolvimento | Development Plan, Backlog, Test Strategy, Setup & Runbook, Skills recomendadas |
-| Para o agente de implementação | CLAUDE.md, STATE.md, LEARNINGS.md |
+| Para o agente de implementação | CLAUDE.md, STATE.md, LEARNINGS.md, CONTEXT-MAP.md, CONTEXT-LOG.md, kit `.claude/` |
 
 Catálogo com o propósito de cada um e a ordem recomendada: [docs/documentos.md](docs/documentos.md).
 
@@ -48,7 +48,7 @@ Catálogo com o propósito de cada um e a ordem recomendada: [docs/documentos.md
 
 Também publicada em [padilhars.github.io/vibe-docs/docs](https://padilhars.github.io/vibe-docs/docs/).
 
-**Manual do usuário:** [Instalação](docs/instalacao.md) · [Guia de uso](docs/guia-de-uso.md) · [Conceitos](docs/conceitos.md) · [Documentos](docs/documentos.md) · [Do Blueprint ao Claude Code](docs/handoff-claude-code.md) · [FAQ](docs/faq.md)
+**Manual do usuário:** [Instalação](docs/instalacao.md) · [Guia de uso](docs/guia-de-uso.md) · [Conceitos](docs/conceitos.md) · [Documentos](docs/documentos.md) · [Do Blueprint ao Claude Code](docs/handoff-claude-code.md) · [Contexto sob demanda](docs/contexto-sob-demanda.md) · [FAQ](docs/faq.md)
 
 **Guia do administrador:** [Distribuição, versões e dados](docs/guia-do-admin.md)
 
@@ -61,8 +61,8 @@ Também publicada em [padilhars.github.io/vibe-docs/docs](https://padilhars.gith
 ├── vibe-docs/            ← a skill em si (é isto que vai para o .skill)
 │   ├── SKILL.md
 │   ├── references/       concept/ · blueprint/ · documents/
-│   ├── scripts/          6 verificadores em Python + módulo comum (sem dependências)
-│   └── assets/           project-template.md
+│   ├── scripts/          verificadores e relatórios em Python + módulo comum (sem dependências)
+│   └── assets/           project-template.md · context-kit/ (config, scripts, subagents, regras)
 ├── docs/                 documentação (fonte do site; não vai no pacote)
 ├── site/                 página inicial e estilos do site
 ├── tools/                validação e empacotamento

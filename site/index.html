@@ -263,9 +263,9 @@ footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
 <main>
   <div class="wrap hero">
     <div>
-      <p class="eyebrow">Skill para Claude · v3.2</p>
+      <p class="eyebrow">Skill para Claude · v3.3</p>
       <h1>Decida antes<br>de <em>codar</em>.</h1>
-      <p class="lede">A Vibe-Docs conduz a descoberta do seu sistema, consolida as decisões num <code>PROJECT.md</code> que é a fonte única de verdade e gera dele até 23 documentos rastreáveis, terminando no <code>CLAUDE.md</code> que o Claude Code carrega sozinho.</p>
+      <p class="lede">A Vibe-Docs conduz a descoberta do seu sistema, consolida as decisões num <code>PROJECT.md</code> que é a fonte única de verdade e gera dele até 23 documentos rastreáveis, terminando no <code>CLAUDE.md</code> que o Claude Code carrega sozinho, com contexto sob demanda para o custo não crescer com o código.</p>
       <div class="ctas">
         <a class="btn btn-primary" href="https://github.com/padilhars/vibe-docs/releases/latest/download/vibe-docs.skill">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 14h12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
@@ -392,7 +392,7 @@ footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
         <p class="sec-label">Rastreabilidade</p>
         <div>
           <h2>Verificado por script, não por memória.</h2>
-          <p>IDs só nascem no Blueprint. Seis scripts em Python conferem o que a conversa não consegue garantir.</p>
+          <p>IDs só nascem no Blueprint. Scripts em Python conferem o que a conversa não consegue garantir.</p>
         </div>
       </div>
       <div class="split">
@@ -440,7 +440,7 @@ Documentos derivados analisados: 1</span>
         <div><h3>Funcional</h3><ul><li>Use Case Spec</li><li>Business Rules</li><li>User Stories</li><li>Process Spec</li></ul></div>
         <div><h3>UX</h3><ul><li>UX Spec</li></ul></div>
         <div><h3>Técnico</h3><ul><li>Architecture</li><li>Domain Model</li><li>Data Model</li><li>API Spec</li><li>Integration Spec</li><li>Security Spec</li><li>NFR</li></ul></div>
-        <div><h3>Desenvolvimento</h3><ul><li>Development Plan</li><li>Backlog</li><li>Test Strategy</li><li>Setup &amp; Runbook</li><li>Skills recomendadas</li><li>STATE.md</li><li>LEARNINGS.md</li><li class="final">CLAUDE.md</li></ul></div>
+        <div><h3>Desenvolvimento</h3><ul><li>Development Plan</li><li>Backlog</li><li>Test Strategy</li><li>Setup &amp; Runbook</li><li>Skills recomendadas</li><li>STATE.md</li><li>LEARNINGS.md</li><li>CONTEXT-MAP.md</li><li class="final">CLAUDE.md</li></ul></div>
       </div>
     </div>
   </section>
@@ -476,6 +476,27 @@ Documentos derivados analisados: 1</span>
     </div>
   </section>
 
+  <section id="contexto">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-label">Contexto sob demanda</p>
+        <div>
+          <h2>O custo não cresce junto com o código.</h2>
+          <p>Em projeto grande, o gasto vem do que o Claude Code carrega, não do que escreve. Todo projeto gerado nasce começando com o mínimo e buscando o resto só quando a tarefa pede.</p>
+        </div>
+      </div>
+      <ul class="points">
+        <li><strong>Módulos pequenos</strong><span>Limite de tamanho de arquivo decidido com você e verificado por script em toda tarefa; código legado grande entra numa lista que só diminui.</span></li>
+        <li><strong>Mapa de contexto</strong><span><code>CONTEXT-MAP.md</code> diz o que abrir por tipo de tarefa. Cada tarefa do backlog traz <code>Contexto:</code> e <code>Modo:</code> (plano aprovado antes de editar, quando é crítica).</span></li>
+        <li><strong>Regras de leitura impostas</strong><span>Build, lockfiles e <code>.env</code> bloqueados em <code>settings.json</code>; regras por módulo só carregam ao ler arquivo do módulo.</span></li>
+        <li><strong>Subagents</strong><span><code>test-runner</code>, <code>spec-reader</code> e <code>rules-reviewer</code> trabalham em contexto próprio e devolvem só o resumo. Nenhum edita código.</span></li>
+        <li><strong>Medido, não adivinhado</strong><span><code>CONTEXT-LOG.md</code> registra custo e tarefa refeita por tarefa; <code>context_budget.py</code> propõe podas a cada onda, e tarefa refeita pesa mais que custo baixo.</span></li>
+        <li><strong>Sem depender de terceiros</strong><span>Graphify, claude-mem e Ponytail são avaliados em todo projeto, pesquisados na hora e nada é instalado sem a sua aprovação.</span></li>
+      </ul>
+      <p style="margin-top:20px"><a href="docs/contexto-sob-demanda.html">Ler como funciona →</a></p>
+    </div>
+  </section>
+
   <section id="documentacao">
     <div class="wrap">
       <div class="sec-head">
@@ -489,7 +510,7 @@ Documentos derivados analisados: 1</span>
         <a class="track" href="docs/guia-de-uso.html">
           <small>Para quem usa</small>
           <h3>Manual do usuário</h3>
-          <ul><li>Instalação</li><li>Guia de uso das três etapas</li><li>Conceitos e os 23 documentos</li><li>Do Blueprint ao Claude Code</li><li>FAQ</li></ul>
+          <ul><li>Instalação</li><li>Guia de uso das três etapas</li><li>Conceitos e os 23 documentos</li><li>Do Blueprint ao Claude Code</li><li>Contexto sob demanda</li><li>FAQ</li></ul>
           <span class="go">Ler o manual →</span>
         </a>
         <a class="track" href="docs/guia-do-admin.html">

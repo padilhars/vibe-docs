@@ -30,7 +30,7 @@ Um zip cuja raiz é a pasta `vibe-docs/`. O build é determinístico (datas fixa
 
 | Workflow | Quando roda | O que faz |
 |---|---|---|
-| **CI** (`ci.yml`) | Push na `main` e Pull Requests | Valida a skill em Python 3.8 e 3.12, roda os seis scripts contra o template, confere os links internos da documentação e empacota. O `.skill` fica disponível como artefato da execução |
+| **CI** (`ci.yml`) | Push na `main` e Pull Requests | Valida a skill em Python 3.8 e 3.12, roda todos os scripts contra o template, confere os links internos da documentação e empacota. O `.skill` fica disponível como artefato da execução |
 | **Release** (`release.yml`) | Push na `main` que toca `CHANGELOG.md` ou `vibe-docs/`, push de tag `v*`, ou manual | Lê a versão do topo do CHANGELOG. Se ainda não existe release com essa tag, valida, empacota, cria a tag e publica o release com o `.skill` e as notas da versão |
 | **Página** (`pages.yml`) | Push na `main` que toca `site/`, `docs/` ou `tools/build_site.py`, ou manual | Gera o site e publica no GitHub Pages |
 

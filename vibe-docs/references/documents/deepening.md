@@ -27,6 +27,7 @@ Quando notar que falta algo pra completar um documento, não presuma que é uma 
 | Test Strategy | Architecture, User Stories (critérios de aceitação), seção 20 do Blueprint |
 | Setup & Runbook | Architecture, Integration Spec, Test Strategy |
 | Skills recomendadas | Architecture (a recomendação depende da stack) |
+| CONTEXT-MAP.md e kit `.claude/` | Architecture (Módulos e Fronteiras), Setup & Runbook (estrutura de pastas), Test Strategy (comando de verificação), Backlog (tipos de tarefa), seção 21 do Blueprint (limites de tamanho) |
 | CLAUDE.md | Praticamente todos os outros já gerados — em especial Setup & Runbook (comandos), Test Strategy (comando de verificação) e seções 20, 21 e 22 do Blueprint |
 
 Isso não é uma lista de pré-requisitos obrigatórios — é só onde procurar antes de perguntar. Um documento pode ser gerado sem os outros da lista existirem ainda, desde que o Blueprint sozinho já baste.

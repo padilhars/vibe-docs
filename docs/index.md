@@ -9,6 +9,7 @@ Para quem usa a skill para descobrir e documentar um sistema.
 - [Conceitos](conceitos.md)
 - [Documentos](documentos.md)
 - [Do Blueprint ao Claude Code](handoff-claude-code.md)
+- [Contexto sob demanda](contexto-sob-demanda.md)
 - [FAQ](faq.md)
 
 ## Guia do administrador

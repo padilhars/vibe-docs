@@ -1,6 +1,6 @@
 ---
 name: vibe-docs
-description: Conduz um processo estruturado de descoberta e documentação de sistemas/produtos de software, para uso antes de desenvolvimento assistido por IA (vibe coding). Use sempre que o usuário apresentar um problema real com uma ideia de solução de sistema, app ou produto digital; pedir para iniciar, discutir ou refinar um projeto de software; pedir para consolidar um "blueprint" ou PROJECT.md; ou solicitar a geração de um documento de projeto — PRD, MVP, user stories, regras de negócio, casos de uso, UX spec, arquitetura, domain/data model, API, integrações, segurança, requisitos não-funcionais, plano de desenvolvimento, backlog ou contexto para Claude Code — a partir de um projeto já definido. Dispara mesmo sem esses termos exatos, como em "me ajuda a pensar num sistema pra X" ou "documenta isso pra eu jogar no Claude Code". Use também para alterar uma decisão já tomada e avaliar o impacto nos documentos existentes, e para simular o uso real do sistema em busca de falhas.
+description: Conduz a descoberta e a documentação estruturada de sistemas/produtos de software antes do desenvolvimento assistido por IA (vibe coding), e prepara o projeto para o Claude Code gastar pouco contexto. Use quando o usuário apresentar um problema real com uma ideia de sistema, app ou produto digital; pedir para iniciar, discutir ou refinar um projeto; consolidar um "blueprint" ou PROJECT.md; gerar PRD, MVP, user stories, regras de negócio, casos de uso, UX, arquitetura, modelo de dados, API, segurança, NFR, plano, backlog ou CLAUDE.md; economizar tokens (mapa de contexto, regras de leitura, subagents, kit .claude/, limite de tamanho de arquivo). Dispara mesmo sem esses termos, como em "me ajuda a pensar num sistema pra X" ou "documenta isso pra eu jogar no Claude Code". Também para alterar decisão já tomada, simular o uso real em busca de falhas e migrar projeto já documentado.
 compatibility: Funciona melhor com acesso a terminal (bash) e sistema de arquivos, usados pelos scripts de rastreabilidade em scripts/ e para persistir o PROJECT.md e os documentos derivados como arquivos reais. Sem isso, a skill ainda funciona em modo conversacional, mas a análise de impacto e a checagem de consistência ficam manuais.
 ---
 
@@ -78,9 +78,11 @@ Sempre leia `references/documents/_shared-rules.md` e `references/documents/deep
 | Skills que podem ajudar na implementação, "que skills instalar" | `references/documents/skills-recommendation.md` |
 | Estado da implementação, "onde paramos", retomar entre sessões | `references/documents/state.md` |
 | Aprendizados da implementação, memória entre sessões | `references/documents/learnings.md` |
+| Custo de contexto por tarefa, "quanto custou", medir a economia | `references/documents/context-log.md` |
 | CLAUDE.md, contexto para Claude Code, "IA de desenvolvimento", coding guidelines | `references/documents/claude-md.md` |
+| Economia de tokens, contexto sob demanda, mapa de contexto, subagents, regras por caminho, `.claude/`, arquivos grandes, "o Claude Code está gastando muito" | `references/documents/context-architecture.md` |
 
-`CLAUDE.md`, `STATE.md` e `LEARNINGS.md` são gerados juntos: o primeiro importa os outros dois e manda mantê-los a cada tarefa. Pedido de qualquer um dos três gera o trio.
+`CLAUDE.md`, `STATE.md`, `LEARNINGS.md`, `CONTEXT-LOG.md` e o kit de contexto (`CONTEXT-MAP.md`, `.claude/`, `scripts/check-file-size.sh`) são gerados juntos: o primeiro importa os dois seguintes e manda mantê-los a cada tarefa, e as regras de leitura que ele traz apontam para o kit. Pedido de qualquer um deles gera o conjunto.
 
 Se o pedido não bater claramente com uma linha da tabela, pergunte qual desses tipos mais se aproxima em vez de inventar uma estrutura nova — a lista já é ampla o suficiente pra cobrir a grande maioria dos pedidos reais.
 
@@ -107,6 +109,24 @@ Quando o usuário disser que a fase atual terminou (o MVP está pronto, vamos pa
 
 O usuário pode pedir uma simulação a qualquer momento depois de o Blueprint existir — "que problemas podem ocorrer no uso diário", "o que pode dar errado no dia a dia", "simule o uso real", "como seria a primeira semana" — raramente com a palavra "simulação". Conduza seguindo `references/blueprint/simulation.md`, com a mesma postura de procurar quebrar em vez de narrar o caminho feliz. Diferente dos comandos de consulta abaixo, isso escreve no Blueprint: lacuna real e comportamento indefinido viram pendência ou regra, e a simulação é registrada na seção 18.
 
+## Contexto sob demanda (para o Claude Code não carregar o projeto inteiro)
+
+A dor que esta camada resolve: em projeto que cresce, o contexto da IA acumula código, documentos, histórico e saída de ferramentas, e cada pergunta passa a custar a janela inteira. Todo projeto gerado por esta skill sai preparado para trabalhar com **o mínimo no início e o resto sob demanda**. Cinco frentes, detalhadas em `references/documents/context-architecture.md`:
+
+1. **Módulos pequenos** — arquitetura com "Módulos e Fronteiras", limite de tamanho de arquivo verificado por script (decidido na seção 21), documentos grandes divididos por módulo.
+2. **Arquitetura de contexto** — camadas: sempre (`CLAUDE.md`, `STATE.md`, `LEARNINGS.md`), por caminho (`.claude/rules/`), por tarefa (`Contexto:` no backlog + `CONTEXT-MAP.md`), por subagent, e índices externos opcionais.
+3. **Regras de leitura** — seção "Como ler o projeto" no `CLAUDE.md`, mais o que não depende do modelo: bloqueio de leitura em `.claude/settings.json`.
+4. **Subagents** — `test-runner`, `spec-reader` e `rules-reviewer`: o volume fica no subagent, volta o resumo.
+5. **Controle durante o desenvolvimento** — uma tarefa por sessão, `Compact instructions`, guia de sessão no runbook (inclui cuidados com o cache de prompt e teto para execução sem supervisão).
+
+Mais três mecanismos que protegem a qualidade enquanto se economiza: `Modo:` em cada tarefa do backlog (esforço e **plano aprovado antes de editar** quando o erro de rumo sai caro), **skills de projeto** em `.claude/skills/` para rotinas repetidas (só a descrição fica no contexto), e **medição** — `CONTEXT-LOG.md` com uma linha por tarefa, relatório de custo e, opcionalmente, um hook que compara o que o agente leu com o `Contexto:` da tarefa. Os limites do kit são palpites até serem medidos; `Refeito` alto vale mais que `Custo` baixo. Ao fim de cada onda, o `CLAUDE.md` manda rodar o relatório de contexto e propor a poda (ver "Fechamento de onda" em `context-architecture.md`).
+
+Esta camada gera o que o usuário vê como "arquitetura preparada para IA", mas a base **não depende de ferramenta de terceiros**. Graphify, claude-mem, Ponytail e plugins de inteligência de código são avaliados em todo projeto (`references/documents/skills-recommendation.md`), recomendados só quando passam nos critérios, e nunca instalados sem aprovação.
+
+### Migrar projeto existente
+
+Projeto já documentado antes desta camada (sem `CONTEXT-MAP.md` e `.claude/`): não reabra Concept nem Blueprint. Nesta ordem: rode `scripts/context_budget.py <pasta>` e mostre ao usuário o que é carregado em toda sessão (o motivo mais comum de custo alto é `CLAUDE.md` importando documentos com `@`); confirme os limites de tamanho de arquivo e preencha a seção 21 (preencher `PENDENTE` não sobe a versão); gere o "Módulos e Fronteiras" na arquitetura se faltar; gere `CONTEXT-MAP.md` e o kit; acrescente o campo `Contexto:` às tarefas do backlog; ajuste o `CLAUDE.md` (regras de leitura, sem `@` em documento grande); rode `handoff_check.py`.
+
 ## Comandos de consulta
 
 Além de conduzir as três etapas, a skill responde a pedidos de consulta a qualquer momento, em qualquer etapa — são só leitura, nunca alteram o Blueprint nem geram documento:
@@ -125,6 +145,10 @@ Além de conduzir as três etapas, a skill responde a pedidos de consulta a qual
 | "Quando uma tarefa está pronta?" / "quais as convenções?" | Ler a seção 21 do `PROJECT.md` (ou usar `project_status.py`) |
 | "Revise tudo" / "está tudo coerente?" / "tem divergência entre os documentos?" | Rodar os quatro scripts de verificação (`check_coverage`, `check_traceability`, `check_staleness`, `handoff_check`), depois revisar manualmente o que eles não alcançam: seções 15 e 19 do Blueprint ainda marcando como pendente algo já resolvido, pendência resolvida cujo texto antigo não foi removido, e afirmação escrita como fato sem decisão por trás |
 | "Está pronto pro Claude Code?" / "posso começar a implementar?" | Rodar `scripts/handoff_check.py <pasta>` e reportar bloqueios e avisos |
+| "Quanto contexto o projeto gasta?" / "por que o Claude Code está caro?" / "o que carrega em toda sessão?" | Rodar `scripts/context_budget.py <pasta>` e explicar o relatório; se o projeto não tem kit de contexto, oferecer "Migrar projeto existente" |
+| "Quanto custou cada tarefa?" / "a economia está funcionando?" | Rodar `scripts/context_log_report.py <pasta>`; se o `CONTEXT-LOG.md` estiver vazio, explicar que a medição começa na implementação e que a coluna "Custo" é preenchida pela pessoa a partir do `/usage` |
+| "Fechei a onda" / "faz a limpeza do contexto" | Seguir "Fechamento de onda" em `references/documents/context-architecture.md`: rodar `context_budget.py`, propor podas e esperar aprovação |
+| "Monta o pacote pro repositório" | Rodar `scripts/build_handoff_pack.py <pasta> <saída> --zip` e entregar o arquivo |
 | "Que documentos estão desatualizados?" | Rodar `scripts/check_staleness.py <pasta>` |
 | "Em que fase o projeto está?" | Ler a seção 22 do `PROJECT.md` (ou usar `project_status.py`) |
 | "Histórico de decisões?" | Ler a seção 18 do `PROJECT.md` |
@@ -154,7 +178,10 @@ Todos recebem a pasta que contém o `PROJECT.md` e funcionam nos dois momentos d
 | `find_references.py <pasta> <ID>` | Lista onde um ID é citado, pelo ID inteiro | Antes de qualquer alteração de decisão, e sob consulta |
 | `check_staleness.py <pasta>` | Compara a versão do Blueprint com a de cada documento | Ao fim de toda alteração de decisão, e ao retomar um projeto |
 | `handoff_check.py <pasta>` | Verifica se o pacote está pronto para o Claude Code | Ao terminar o `CLAUDE.md`, e antes de o usuário levar o projeto para implementação |
-| `project_status.py <pasta>` | Mostra os documentos gerados e as seções de estado do Blueprint | Ao retomar um projeto, e em qualquer pedido de "como está o projeto" |
+| `project_status.py <pasta>` | Mostra os documentos gerados, o kit de contexto e as seções de estado do Blueprint | Ao retomar um projeto, e em qualquer pedido de "como está o projeto" |
+| `context_budget.py <pasta>` | Estima o que é carregado em toda sessão, o tamanho de cada documento e confere o kit (`CONTEXT-MAP.md`, `.claude/`) | Ao terminar o `CLAUDE.md` e o kit, em "migrar projeto existente" e em pedido de economia de contexto |
+| `context_log_report.py <pasta>` | Resume o `CONTEXT-LOG.md`: custo por tarefa, compactações, retrabalho, leituras fora do `Contexto:` | Sob pedido, ao fechar uma onda e ao ajustar limites do kit |
+| `build_handoff_pack.py <pasta> <saída> [--zip]` | Monta o repositório no layout final (`CLAUDE.md` e `.claude/` na raiz, documentos em `docs/`; copia os relatórios para `scripts/vibe-docs/`) | No handoff, depois de `handoff_check.py` sem bloqueio |
 
 ## Layout do projeto
 
@@ -164,9 +191,13 @@ Todos recebem a pasta que contém o `PROJECT.md` e funcionam nos dois momentos d
 projects/<nome-do-projeto>/
 ├── PROJECT.md
 ├── PRD.md, MVP.md, ARCHITECTURE.md, ...
+├── CONTEXT-MAP.md
 ├── STATE.md
 ├── LEARNINGS.md
-└── CLAUDE.md
+├── CONTEXT-LOG.md
+├── CLAUDE.md
+├── .claude/              ← settings.json, rules/, agents/, skills/ (modelos em assets/context-kit/)
+└── scripts/              ← check-file-size.sh
 ```
 
 **No handoff**, o conteúdo vai para o repositório de código assim:
@@ -174,14 +205,17 @@ projects/<nome-do-projeto>/
 ```
 <repositório>/
 ├── CLAUDE.md          ← raiz: é onde o Claude Code o carrega
+├── .claude/           ← settings.json, rules/, agents/, skills/
+├── scripts/           ← check-file-size.sh e vibe-docs/ (relatórios)
 └── docs/
     ├── PROJECT.md
+    ├── CONTEXT-MAP.md
     ├── ...todos os outros documentos
     ├── STATE.md
     └── LEARNINGS.md
 ```
 
-O `CLAUDE.md` já é gerado com os caminhos finais (`docs/...`). Depois do handoff, os scripts são rodados sobre `docs/` e encontram o `CLAUDE.md` na pasta acima. Ao entregar, diga ao usuário onde cada coisa vai — é o único passo manual do processo.
+O `CLAUDE.md` já é gerado com os caminhos finais (`docs/...`). Depois do handoff, os scripts são rodados sobre `docs/` e encontram o `CLAUDE.md` e o `.claude/` na pasta acima. `scripts/build_handoff_pack.py` monta esse layout numa pasta nova e, com `--zip`, gera o arquivo que o usuário extrai na raiz do repositório — não precisa mover arquivo à mão. Ao entregar, diga ao usuário onde extrair e que a primeira conferência é `/context` no Claude Code, que deve mostrar só o `CLAUDE.md`, o `STATE.md` e o `LEARNINGS.md` carregados.
 
 ## Entrega e retomada
 

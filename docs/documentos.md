@@ -49,13 +49,17 @@
 
 ## Para o agente de implementação
 
-Os três nascem juntos: pedir qualquer um gera o trio.
+Os três primeiros nascem juntos: pedir qualquer um gera o trio, e o mapa, o log e o kit de contexto vêm com ele.
 
 | Documento | Para quê | Gerador |
 |---|---|---|
 | **CLAUDE.md** | Contrato de comportamento que o Claude Code carrega sozinho, com a rotina de fim de tarefa e o protocolo de bug. | `claude-md.md` |
 | **STATE.md** | Onde a implementação está agora. Sobrescrito pelo agente a cada tarefa concluída. | `state.md` |
-| **LEARNINGS.md** | O que a implementação ensinou e a próxima sessão precisa saber: armadilhas do ambiente, padrões estabelecidos, o que não funcionou, decisões técnicas. Limitado a 100 linhas. | `learnings.md` |
+| **LEARNINGS.md** | O que a implementação ensinou e a próxima sessão precisa saber: armadilhas do ambiente, padrões estabelecidos, o que não funcionou, decisões técnicas. Limitado a 60 linhas. | `learnings.md` |
+| **CONTEXT-MAP.md** | O que abrir para cada tipo de tarefa e módulo, e o que nunca abrir. Não é importado: o agente consulta por trecho. | `context-architecture.md` |
+| **CONTEXT-LOG.md** | Uma linha por tarefa (modo, subagents, compactação, refeito, custo) para medir se a economia de contexto funciona. Mantido pelo agente. | `context-log.md` |
+
+Junto vai o **kit de contexto** (`.claude/settings.json`, `rules/`, `agents/`, `skills/` e `scripts/check-file-size.sh`). Veja [Contexto sob demanda](contexto-sob-demanda.md).
 
 ### Sobre as skills recomendadas
 

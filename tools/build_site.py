@@ -30,7 +30,7 @@ SITE = ROOT / "site"
 NAV = [
     ("Manual do usuário", [
         "instalacao.md", "guia-de-uso.md", "conceitos.md",
-        "documentos.md", "handoff-claude-code.md", "faq.md",
+        "documentos.md", "handoff-claude-code.md", "contexto-sob-demanda.md", "faq.md",
     ]),
     ("Guia do administrador", ["guia-do-admin.md"]),
     ("Documentação técnica", ["arquitetura-da-skill.md", "scripts.md", "ci-e-release.md"]),

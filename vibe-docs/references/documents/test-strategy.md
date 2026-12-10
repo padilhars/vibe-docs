@@ -56,7 +56,10 @@ Regras de negócio (`BR-xx`), princípios não-negociáveis (seção 20), fluxos
 [decisão consciente sobre onde não vale investir — evita que um agente gere centenas de testes triviais de getter/setter]
 
 ## Comando de Verificação
-[o comando único que roda tudo e diz se está passando — é o que o agente executa antes de considerar uma tarefa concluída]
+[o comando único que roda tudo e diz se está passando — é o que o agente executa antes de considerar uma tarefa concluída. Inclui a verificação de tamanho de arquivo (`scripts/check-file-size.sh`) quando o kit de contexto existe]
+
+## Saída da Verificação
+[como a saída é mantida curta: reporter resumido da ferramenta de teste e, no contexto do agente, o subagent `test-runner` rodando a suíte inteira e devolvendo só as falhas (ver `context-architecture.md`). Registre aqui o comando do teste específico, que o `test-runner` também usa]
 ```
 
 ## Verificação obrigatória ao terminar
@@ -70,4 +73,5 @@ Rode `scripts/check_coverage.py <pasta-do-projeto>` antes de entregar. Este é u
 - **Não proponha meta de cobertura percentual** ("80% de cobertura") a menos que o usuário tenha decidido isso. Percentual de cobertura mede linhas executadas, não comportamento verificado — é o tipo de meta que um agente satisfaz gerando testes inúteis. Prefira definir o que precisa estar coberto, não quanto.
 - **Toda `BR-xx` do Blueprint precisa aparecer no documento — com teste ou com justificativa.** Regra de fase futura, ou que não é testável automaticamente, vai para a seção "O que NÃO testar" citando o ID e o motivo. Deixar a regra simplesmente de fora é indistinguível de tê-la esquecido: quem lê não sabe se foi decisão ou falha, e `scripts/check_coverage.py` acusa como ausência. Declarar a exclusão custa uma linha e transforma um buraco numa decisão registrada.
 - **A seção de Testes de Regressão é o lado deste documento do protocolo de bug do `CLAUDE.md`** (teste que falha → correção → teste que passa). Defina aqui só a convenção — pasta, nome, marcação. O protocolo em si é fixo e não precisa ser repetido.
+- **Saída de teste é o maior gerador de contexto descartável**: uma suíte verbosa pode custar mais que o código que o agente escreveu. Escolha o reporter pensando em quem lê (poucas linhas quando passa, só as falhas quando não), e deixe o `test-runner` rodar a suíte inteira.
 - **"O que NÃO testar" não é opcional.** Sem esse limite explícito, implementação autônoma tende a gerar teste pra tudo, inflando a suíte e o tempo de execução sem ganho real de confiança.
