@@ -69,6 +69,7 @@ Para cada Princípio Não-Negociável (seção 20 do Blueprint) e para cada item
 | Segredo nunca commitado | `.env` fora do versionamento e varredura de segredos no CI |
 | Agente não lê build, lockfile, gerado nem `.env` | `permissions.deny` de `Read` em `.claude/settings.json` (kit de contexto) |
 | Arquivo de código não passa do teto de tamanho | `scripts/check-file-size.sh` no comando de verificação e no CI |
+| `STATE.md` e `LEARNINGS.md` não incham (são carregados em toda sessão) | `scripts/check-memory-size.py` como hook `PostToolUse` e `Stop` em `.claude/settings.json`, e no comando de verificação e no CI |
 | Princípio inviolável que tem teste correspondente | Esse teste roda junto com a suíte, não separado |
 | Tarefa só é dada como concluída com a verificação passando | Além da rotina de fim de tarefa do `CLAUDE.md`, um gancho do Claude Code que roda a verificação quando o agente termina de responder |
 | Bug corrigido não volta | O teste de regressão fica na suíte, que roda no CI |

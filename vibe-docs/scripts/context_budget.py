@@ -27,9 +27,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _common import (  # noqa: E402
+    ARCHIVE_DIR,
+    ARCHIVE_FILES,
     CLAUDE_MD,
     CONTEXT_LOG,
     CONTEXT_MAP,
+    MEMORY_HOOK_SCRIPT,
+    MEMORY_MAX_BYTES,
     PROJECT_FILENAME,
     locate_kit_root,
     project_files,
@@ -40,8 +44,7 @@ from _common import (  # noqa: E402
 CHARS_PER_TOKEN = 4
 CLAUDE_MAX_LINES = 200          # recomendação da documentação do Claude Code
 ALWAYS_LOADED_WARN_TOKENS = 6000  # heurística: CLAUDE.md + STATE + LEARNINGS + regras sem paths
-STATE_MAX_LINES = 40            # "cabe numa tela"
-LEARNINGS_MAX_LINES = 60
+LEARNINGS_ITEM_MAX_CHARS = 200  # um aprendizado por linha, curto; detalhe vai para o arquivo morto
 DOC_SPLIT_LINES = 400           # acima disso, considere dividir por módulo
 CONTEXT_MAP_MAX_LINES = 150
 RULE_MAX_LINES = 60
@@ -103,11 +106,6 @@ def analyze(project_dir: Path):
                 continue
             t = read(target)
             always.append((f"@{ref}", len(t.splitlines()), tokens(t)))
-            name = Path(ref).name
-            if name == "STATE.md" and len(t.splitlines()) > STATE_MAX_LINES:
-                warnings.append(f"{name} tem {len(t.splitlines())} linhas — deveria caber numa tela (~{STATE_MAX_LINES}); é carregado em toda sessão")
-            if name == "LEARNINGS.md" and len(t.splitlines()) > LEARNINGS_MAX_LINES:
-                warnings.append(f"{name} tem {len(t.splitlines())} linhas — acima de {LEARNINGS_MAX_LINES}; pode: junte o que se repete e mova o que é de um módulo para a regra do módulo")
     else:
         report.append("(CLAUDE.md não encontrado)")
 
@@ -131,6 +129,42 @@ def analyze(project_dir: Path):
             f"O que é carregado em toda sessão soma ~{total} tokens (alerta acima de ~{ALWAYS_LOADED_WARN_TOKENS}) — "
             "corte linhas do CLAUDE.md, tire imports com @ e mova detalhe para documentos sob demanda"
         )
+
+    # ---- Memória do agente: STATE.md e LEARNINGS.md -------------------------
+    # Medidos sempre (importados ou não) e em bytes: o teto é o que o hook
+    # check-memory-size.py impõe durante a implementação.
+    report.append("")
+    report.append("Memória do agente (teto em bytes, imposto pelo hook):")
+    for name, limit in MEMORY_MAX_BYTES.items():
+        if name not in files:
+            continue
+        path = files[name]
+        size = path.stat().st_size
+        mark = "  ← ACIMA DO TETO" if size > limit else ""
+        report.append(f"  {name:<34} {size / 1024:>6.1f} KB  (teto {limit / 1024:.0f} KB){mark}")
+        if size > limit:
+            blockers.append(
+                f"{name} tem {size / 1024:.1f} KB (teto {limit / 1024:.0f} KB) e é carregado em toda sessão — "
+                f"mova o excedente para {ARCHIVE_DIR}/{ARCHIVE_FILES[name]} (mover não apaga nada)"
+            )
+        if name == "LEARNINGS.md":
+            longs = [i for i, line in enumerate(read(path).splitlines(), 1)
+                     if len(line) > LEARNINGS_ITEM_MAX_CHARS and not line.lstrip().startswith(("<!--", "-->"))]
+            if longs:
+                warnings.append(
+                    f"LEARNINGS.md tem {len(longs)} linha(s) com mais de {LEARNINGS_ITEM_MAX_CHARS} caracteres "
+                    f"(ex.: linha {longs[0]}) — encurte o item e leve o detalhe para {ARCHIVE_DIR}/{ARCHIVE_FILES[name]}"
+                )
+    if any(n in files for n in MEMORY_MAX_BYTES):
+        archive_dirs = [project_dir / ARCHIVE_DIR]
+        if kit_root is not None:
+            archive_dirs.append(kit_root / "docs" / ARCHIVE_DIR)
+        for name, arch in ARCHIVE_FILES.items():
+            if not any((d / arch).exists() for d in archive_dirs):
+                warnings.append(
+                    f"{ARCHIVE_DIR}/{arch} não existe — sem destino para o que sai do {name}, o agente acumula nele "
+                    "(modelo em assets/context-kit/archive/)"
+                )
 
     # ---- Documentos sob demanda --------------------------------------------
     heavy = []
@@ -206,6 +240,16 @@ def analyze(project_dir: Path):
                 warnings.append(".claude/settings.json não bloqueia a leitura de .env — segredo no contexto é vazamento")
             for ph in sorted(set(PLACEHOLDER.findall(read(settings)))):
                 blockers.append(f".claude/settings.json ainda tem o marcador {ph}")
+            hooks = data.get("hooks", {}) if isinstance(data, dict) else {}
+            wired = {ev for ev in ("PostToolUse", "Stop") if MEMORY_HOOK_SCRIPT in json.dumps(hooks.get(ev, []))}
+            report.append(f"  hooks de tamanho da memória: {', '.join(sorted(wired)) or 'nenhum'}")
+            if "PostToolUse" not in wired:
+                blockers.append(
+                    f".claude/settings.json não liga o hook PostToolUse de {MEMORY_HOOK_SCRIPT} — sem ele o STATE.md e o "
+                    "LEARNINGS.md crescem a cada tarefa e o limite vira só instrução (trecho em assets/context-kit/settings.json)"
+                )
+            elif "Stop" not in wired:
+                warnings.append(f".claude/settings.json não liga o hook Stop de {MEMORY_HOOK_SCRIPT} — ele pega o que foi escrito por fora das ferramentas de edição")
 
         report.append(f"  rules/: {len(rule_files)} arquivo(s), {len(scoped)} com paths")
         for rp in rule_files:
@@ -268,6 +312,11 @@ def analyze(project_dir: Path):
         if (kit / "hooks" / "log-reads.sh").exists() and "log-reads" not in read(settings) if settings.exists() else False:
             warnings.append(".claude/hooks/log-reads.sh existe, mas o hook não está ligado no settings.json (trecho em assets/context-kit/settings.reads-log.json)")
 
+        mem_script = kit_root / "scripts" / MEMORY_HOOK_SCRIPT
+        if not mem_script.exists():
+            blockers.append(f"scripts/{MEMORY_HOOK_SCRIPT} não existe — o hook de tamanho do STATE.md e do LEARNINGS.md não tem o que executar")
+        else:
+            report.append(f"  scripts/{MEMORY_HOOK_SCRIPT}: presente")
         size_script = kit_root / "scripts" / "check-file-size.sh"
         if not size_script.exists():
             warnings.append("scripts/check-file-size.sh não existe — nada impede arquivo de código de crescer sem limite")

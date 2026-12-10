@@ -8,6 +8,8 @@ Checa:
   - `description` até 1024 caracteres, sem < ou >
   - corpo do SKILL.md abaixo de 500 linhas
   - todo caminho `references/...`, `scripts/...` ou `assets/...` citado nos .md existe
+    (um `scripts/...` também vale se existir no kit do projeto, assets/context-kit/,
+    porque descreve um arquivo que o kit copia para o repositório gerado)
   - todo script em scripts/ compila
   - nenhum arquivo indesejado (README, CHANGELOG, __pycache__, .DS_Store) dentro da skill
 
@@ -75,7 +77,7 @@ def main(skill_dir):
     for md in root.rglob("*.md"):
         text = md.read_text(encoding="utf-8")
         for ref in set(PATH_RE.findall(text)):
-            if not (root / ref).exists():
+            if not (root / ref).exists() and not (root / "assets" / "context-kit" / ref).exists():
                 errors.append(f"{md.relative_to(root)} cita `{ref}`, que não existe")
         if "references" in md.parts:
             for ref in set(REL_RE.findall(text)):

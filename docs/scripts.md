@@ -56,7 +56,9 @@ Verificação pré-entrega. **Bloqueia** quando:
 - a seção 22 não diz quais funcionalidades a fase inclui;
 - as seções 20 ou 21 têm item PENDENTE;
 - o `CLAUDE.md` não traz a rotina de fim de tarefa ou o protocolo de bug;
-- o `CLAUDE.md` aponta para um arquivo que não existe.
+- o `CLAUDE.md` aponta para um arquivo que não existe ou não cita o arquivo morto (`docs/archive/`);
+- `STATE.md` passa de 3 KB ou `LEARNINGS.md` passa de 6 KB;
+- o hook `PostToolUse` de `check-memory-size.py` não está ligado em `.claude/settings.json`, ou o script não existe.
 
 **Avisa**, sem bloquear, quando falta um documento recomendado (Data Model, Business Rules, API Spec, Development Plan), quando o `CLAUDE.md` passa de 200 linhas ou começa com frontmatter, quando ele importa com `@` algo além de `STATE.md` e `LEARNINGS.md`, e quando um documento técnico existe mas sua área na seção 19 segue PENDENTE.
 
@@ -74,7 +76,7 @@ Roda o `handoff_check`, monta o layout final (`CLAUDE.md` e `.claude/` na raiz, 
 
 ## Kit de contexto (`assets/context-kit/`)
 
-Copiado para o projeto, não executado pela skill: `check-file-size.sh` (limite de tamanho com ratchet), `filter-test-output.sh` e o hook `log-reads.sh` (opcionais, precisam de `jq`) e `reads_report.py`.
+Copiado para o projeto, não executado pela skill: `check-memory-size.py` (teto do `STATE.md` e do `LEARNINGS.md`, ligado como hook `PostToolUse` e `Stop` e rodado no comando de verificação; sai com 2 no modo hook para devolver a mensagem ao agente), `check-file-size.sh` (limite de tamanho com ratchet), `filter-test-output.sh` e o hook `log-reads.sh` (opcionais, precisam de `jq`) e `reads_report.py`.
 
 ## `_common.py`
 

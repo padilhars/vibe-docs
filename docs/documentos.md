@@ -54,8 +54,8 @@ Os três primeiros nascem juntos: pedir qualquer um gera o trio, e o mapa, o log
 | Documento | Para quê | Gerador |
 |---|---|---|
 | **CLAUDE.md** | Contrato de comportamento que o Claude Code carrega sozinho, com a rotina de fim de tarefa e o protocolo de bug. | `claude-md.md` |
-| **STATE.md** | Onde a implementação está agora. Sobrescrito pelo agente a cada tarefa concluída. | `state.md` |
-| **LEARNINGS.md** | O que a implementação ensinou e a próxima sessão precisa saber: armadilhas do ambiente, padrões estabelecidos, o que não funcionou, decisões técnicas. Limitado a 60 linhas. | `learnings.md` |
+| **STATE.md** | Onde a implementação está agora. Sobrescrito pelo agente a cada tarefa concluída; teto de 3 KB imposto por hook. | `state.md` |
+| **LEARNINGS.md** | O que a implementação ensinou e a próxima sessão precisa saber: armadilhas do ambiente, padrões estabelecidos, o que não funcionou, decisões técnicas. Teto de 6 KB imposto por hook; o que não cabe vai para o arquivo morto, `docs/archive/`. | `learnings.md` |
 | **CONTEXT-MAP.md** | O que abrir para cada tipo de tarefa e módulo, e o que nunca abrir. Não é importado: o agente consulta por trecho. | `context-architecture.md` |
 | **CONTEXT-LOG.md** | Uma linha por tarefa (modo, subagents, compactação, refeito, custo) para medir se a economia de contexto funciona. Mantido pelo agente. | `context-log.md` |
 
