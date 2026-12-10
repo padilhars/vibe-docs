@@ -106,6 +106,9 @@ def main():
         print(f"  {'✅' if n_rules else '⬜'} regras por caminho ({n_rules})")
         print(f"  {'✅' if n_agents else '⬜'} subagents ({n_agents})")
         print(f"  {'✅' if (kit_root / 'scripts' / 'check-file-size.sh').exists() else '⬜'} check-file-size.sh")
+        mem = kit_root / 'scripts' / 'check-memory-size.py'
+        hooked = (kit / 'settings.json').exists() and 'check-memory-size.py' in read(kit / 'settings.json')
+        print(f"  {'✅' if mem.exists() and hooked else '⬜'} teto da memória (check-memory-size.py ligado como hook)")
 
     lines = read(files[PROJECT_FILENAME]).splitlines()
 

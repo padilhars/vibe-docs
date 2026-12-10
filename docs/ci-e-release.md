@@ -16,7 +16,7 @@ Como o repositório garante que o que chega aos usuários está íntegro, e como
 - `name` em kebab-case, até 64 caracteres, igual ao nome da pasta
 - `description` com até 1024 caracteres e sem `<` ou `>`
 - corpo do `SKILL.md` abaixo de 500 linhas
-- todo caminho `references/…`, `scripts/…` ou `assets/…` citado em qualquer `.md` existe
+- todo caminho `references/…`, `scripts/…` ou `assets/…` citado em qualquer `.md` existe (um `scripts/…` também vale se existir no kit, `assets/context-kit/`, porque descreve um arquivo que o kit copia para o projeto)
 - todo script de `scripts/` compila
 - nenhum arquivo que não deve ir no pacote (README, CHANGELOG, caches)
 

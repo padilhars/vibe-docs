@@ -11,7 +11,16 @@ O Claude Code mantém uma memória automática própria, mas ela fica na máquin
 
 ## O risco, e as regras que o evitam
 
-Um arquivo de aprendizados sem disciplina vira diário: cresce a cada sessão, ninguém lê, e passa a contradizer os documentos. Como ele é importado com `@` pelo `CLAUDE.md` — carregado inteiro em toda sessão — crescer sem limite custa contexto em todas elas. Por isso o limite é curto (60 linhas) e o que é específico de um módulo mora na regra do módulo, que só carrega quando alguém mexe nele. As regras abaixo vão escritas no topo do próprio arquivo, porque quem o mantém é o agente de implementação, que não lê esta skill.
+Um arquivo de aprendizados sem disciplina vira diário: cresce a cada sessão, ninguém lê, e passa a contradizer os documentos. Como ele é importado com `@` pelo `CLAUDE.md` — carregado inteiro em toda sessão — crescer sem limite custa contexto em todas elas.
+
+No primeiro projeto que chegou longe na implementação, a regra "até 60 linhas" escrita no topo do arquivo não segurou nada: o `LEARNINGS.md` passou de 90 KB, porque cada "linha" virou um parágrafo e porque podar dependia de aprovação enquanto acrescentar era automático. Daí as quatro defesas:
+
+- **Teto em bytes (6 KB), imposto por hook.** `scripts/check-memory-size.py` roda como hook do Claude Code e no comando de verificação; acima do teto, o agente recebe a recusa e poda na hora (ver `context-architecture.md`, "Frente 6").
+- **Item curto.** Uma linha de até ~200 caracteres; o detalhe fica no arquivo morto.
+- **Destino para o que sai.** Aprendizado de um módulo vai para a regra do módulo, que só carrega quando alguém mexe nele; o que não precisa estar em toda sessão vai para `docs/archive/LEARNINGS-ARQUIVO.md`, que nunca é importado e é consultado com busca.
+- **Mover não pede aprovação; apagar pede.** Mover é reversível, então faz parte da rotina. A aprovação fica para apagar de vez e para promover um item ao `CLAUDE.md` ou ao Blueprint.
+
+As regras abaixo vão escritas no topo do próprio arquivo, porque quem o mantém é o agente de implementação, que não lê esta skill.
 
 ## Estrutura obrigatória
 
@@ -20,9 +29,9 @@ Um arquivo de aprendizados sem disciplina vira diário: cresce a cada sessão, n
 
 <!-- Regras deste arquivo (para quem o mantém):
 - Registre só o que uma próxima sessão precisaria saber e não descobriria lendo o código ou os documentos de docs/.
-- Uma linha por aprendizado, na seção certa. Sem data, sem narrativa de como foi descoberto.
+- Uma linha por aprendizado, de até ~200 caracteres, na seção certa. Sem data, sem narrativa de como foi descoberto; o detalhe, se precisar, vai para docs/archive/LEARNINGS-ARQUIVO.md.
 - Antes de acrescentar, veja se já existe um item sobre o assunto: atualize-o em vez de criar outro.
-- Limite: 60 linhas (este arquivo é carregado em toda sessão). Ao chegar perto, corte o que deixou de valer e junte o que se repete.
+- Teto: 6 KB (este arquivo é carregado em toda sessão). O hook scripts/check-memory-size.py recusa acima disso; ao chegar perto, junte o que se repete e MOVA o que não precisa estar em toda sessão para o fim de docs/archive/LEARNINGS-ARQUIVO.md. Mover não precisa de aprovação; apagar, sim.
 - Aprendizado que vale só para um módulo vai para `.claude/rules/<módulo>.md`, seção "Aprendizados" (carrega só quando se mexe no módulo), se essa regra existir.
 - Decisão de negócio não entra aqui: pergunte ao usuário, e a resposta vai para docs/PROJECT.md.
 - Onde a implementação está não entra aqui: é docs/STATE.md.
@@ -44,7 +53,7 @@ Um arquivo de aprendizados sem disciplina vira diário: cresce a cada sessão, n
 
 ## Versão inicial
 
-As quatro seções vazias, com o bloco de regras no topo. Como no `STATE.md`, a convenção precisa existir antes de ser útil.
+As quatro seções vazias, com o bloco de regras no topo, e o arquivo morto `docs/archive/LEARNINGS-ARQUIVO.md` a partir do modelo `assets/context-kit/archive/LEARNINGS-ARQUIVO.md`. Como no `STATE.md`, a convenção — e o lugar para onde o excedente vai — precisa existir antes de ser útil.
 
 Se o projeto parte de código já existente (ver `concept/existing-codebase.md`), a versão inicial pode já trazer em "Padrões estabelecidos" o que foi observado no repositório — com o arquivo de exemplo, não de memória.
 

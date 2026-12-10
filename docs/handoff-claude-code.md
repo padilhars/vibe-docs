@@ -27,8 +27,8 @@ Fixa em todo `CLAUDE.md`, executada a cada tarefa, não ao fim da sessão (uma s
 1. rodar o comando de verificação e ler a saída;
 2. conferir a Definition of Done item a item;
 3. marcar a tarefa como concluída no `BACKLOG.md`;
-4. sobrescrever o `STATE.md` com a situação nova;
-5. registrar no `LEARNINGS.md` o que a tarefa ensinou, ou nada, se nada;
+4. acrescentar um resumo da tarefa ao arquivo morto (`docs/archive/STATE-HISTORICO.md`) e sobrescrever o `STATE.md` com a situação nova;
+5. registrar no `LEARNINGS.md` o que a tarefa ensinou, em uma linha curta, ou nada, se nada;
 6. registrar a tarefa no `CONTEXT-LOG.md`;
 7. fazer o commit;
 8. ao fechar uma onda, rodar `context_budget.py` e propor podas.
@@ -45,17 +45,19 @@ O `CLAUDE.md` é contexto, não imposição: o agente tende a segui-lo, mas nada
 
 ## 2. `STATE.md` — onde a implementação está
 
-Tarefa em andamento, concluídas recentes, próximas, bloqueios, questões em aberto, onda atual. Curto, sobrescrito a cada tarefa. É o que permite fechar uma sessão e abrir outra sem perder o fio.
+Tarefa em andamento, concluídas recentes, próximas, bloqueios, questões em aberto, onda atual. Sobrescrito a cada tarefa, com teto de 3 KB imposto por hook: o relato do que foi feito vai na mensagem de commit e o resumo da tarefa, no arquivo morto. É o que permite fechar uma sessão e abrir outra sem perder o fio.
 
 ## 3. `LEARNINGS.md` — o que a implementação ensinou
 
-O `STATE.md` diz *onde* o trabalho está; o `LEARNINGS.md` guarda *o que se aprendeu* fazendo: armadilhas do ambiente, padrões estabelecidos, o que não funcionou e decisões técnicas de implementação. É curado, não um diário: tem limite de 60 linhas e as regras de manutenção ficam no topo do próprio arquivo.
+O `STATE.md` diz *onde* o trabalho está; o `LEARNINGS.md` guarda *o que se aprendeu* fazendo: armadilhas do ambiente, padrões estabelecidos, o que não funcionou e decisões técnicas de implementação. É curado, não um diário: tem teto de 6 KB imposto por hook, um item por linha curta, e o que não precisa estar em toda sessão vai para `docs/archive/LEARNINGS-ARQUIVO.md`. As regras de manutenção ficam no topo do próprio arquivo.
+
+Por que hook, e não só instrução: num projeto real, os dois arquivos chegaram a 212 KB com os limites escritos no topo de cada um. Veja [Memória com teto](contexto-sob-demanda.md#memória-com-teto).
 
 O Claude Code tem memória automática, mas ela fica na máquina de quem rodou a sessão. O `LEARNINGS.md` fica no repositório: é versionado, revisável e vale para qualquer pessoa ou máquina que continue o projeto. Os dois se complementam.
 
 ## 4. `handoff_check.py` — o portão
 
-Peça *"está pronto pro Claude Code?"* antes de começar. A lista completa de bloqueios e avisos está em [Scripts](scripts.md#handoff_checkpy-pasta). Os mais comuns: pendência crítica aberta, seções 20/21 com item pendente, seção 22 sem as funcionalidades da fase, `CLAUDE.md` sem as rotinas ou apontando para arquivo que não existe.
+Peça *"está pronto pro Claude Code?"* antes de começar. A lista completa de bloqueios e avisos está em [Scripts](scripts.md#handoff_checkpy-pasta). Os mais comuns: pendência crítica aberta, seções 20/21 com item pendente, seção 22 sem as funcionalidades da fase, `CLAUDE.md` sem as rotinas ou apontando para arquivo que não existe, e o hook de tamanho da memória desligado.
 
 ## Montando o repositório
 
@@ -70,7 +72,8 @@ meu-sistema/
 │   ├── BACKLOG.md
 │   ├── ...
 │   ├── STATE.md
-│   └── LEARNINGS.md
+│   ├── LEARNINGS.md
+│   └── archive/       ← arquivo morto, nunca carregado
 └── src/
 ```
 

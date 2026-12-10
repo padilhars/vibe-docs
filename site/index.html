@@ -263,7 +263,7 @@ footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
 <main>
   <div class="wrap hero">
     <div>
-      <p class="eyebrow">Skill para Claude · v3.3</p>
+      <p class="eyebrow">Skill para Claude · v3.4</p>
       <h1>Decida antes<br>de <em>codar</em>.</h1>
       <p class="lede">A Vibe-Docs conduz a descoberta do seu sistema, consolida as decisões num <code>PROJECT.md</code> que é a fonte única de verdade e gera dele até 23 documentos rastreáveis, terminando no <code>CLAUDE.md</code> que o Claude Code carrega sozinho, com contexto sob demanda para o custo não crescer com o código.</p>
       <div class="ctas">
@@ -451,7 +451,7 @@ Documentos derivados analisados: 1</span>
         <p class="sec-label" style="margin:0 0 16px">Entrega ao Claude Code</p>
         <h2>Um contrato, não um resumo.</h2>
         <p style="color:var(--ink-soft);margin:0 0 20px;max-width:34em">O <code>CLAUDE.md</code> fica abaixo de 200 linhas, e cada linha muda o que o agente faz: comandos, regras invioláveis, Definition of Done, o que não implementar nesta fase, o que fazer ao terminar cada tarefa e ao encontrar um bug. Os documentos profundos são citados pelo caminho, com a hora de abrir cada um, em vez de carregados inteiros em toda sessão.</p>
-        <p style="color:var(--ink-soft);margin:0;max-width:34em"><code>STATE.md</code> e <code>LEARNINGS.md</code> nascem junto: um diz onde a implementação está, o outro guarda o que ela ensinou. Os dois são atualizados a cada tarefa, então uma sessão nova retoma sem depender da anterior.</p>
+        <p style="color:var(--ink-soft);margin:0;max-width:34em"><code>STATE.md</code> e <code>LEARNINGS.md</code> nascem junto: um diz onde a implementação está, o outro guarda o que ela ensinou. Os dois são atualizados a cada tarefa, então uma sessão nova retoma sem depender da anterior. E têm teto imposto por hook: o que não cabe vai para um arquivo morto, que nunca é carregado.</p>
       </div>
       <div class="claude-md">
         <div class="fname"><span>CLAUDE.md</span><span>trecho</span></div>
@@ -463,8 +463,8 @@ Documentos derivados analisados: 1</span>
 1. Rode a verificação e leia a saída.
 2. Confira a Definition of Done.
 3. Marque a tarefa em docs/BACKLOG.md.
-4. Sobrescreva docs/STATE.md.
-5. Registre o aprendizado em docs/LEARNINGS.md.
+4. Resumo em docs/archive/; sobrescreva docs/STATE.md.
+5. Uma linha curta em docs/LEARNINGS.md.
 6. Faça o commit.
 
 <span class="h">## Ao encontrar um bug</span>
@@ -569,7 +569,7 @@ cp -r vibe-docs/vibe-docs ~/.claude/skills/</pre><button class="copy" type="butt
 
 <footer>
   <div class="wrap">
-    <span>Vibe-Docs v3.2 · feito por <a href="https://github.com/padilhars">padilhars</a></span>
+    <span>Vibe-Docs v3.4 · feito por <a href="https://github.com/padilhars">padilhars</a></span>
     <nav aria-label="Links">
       <a href="docs/index.html">Documentação</a>
       <a href="https://github.com/padilhars/vibe-docs/blob/main/CHANGELOG.md">Changelog</a>

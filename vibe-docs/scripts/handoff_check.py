@@ -42,6 +42,7 @@ from _common import (  # noqa: E402
     field_value,
     project_files,
     read,
+    resolve_doc_ref,
     section_body,
 )
 import context_budget  # noqa: E402
@@ -86,6 +87,7 @@ BLUEPRINT_SECTIONS = {
 REQUIRED_ROUTINES = {
     "terminar cada tarefa": "a rotina de fim de tarefa (verificar, marcar no backlog, atualizar estado e aprendizados)",
     "encontrar um bug": "o protocolo de bug (teste que reproduz antes da correção)",
+    "archive/": "o destino do que sai do STATE.md e do LEARNINGS.md (docs/archive/) — sem ele o agente acumula nos dois",
 }
 
 # Seções que o CLAUDE.md precisa trazer para o agente economizar contexto
@@ -207,11 +209,7 @@ def main():
             if base == CLAUDE_MD or (at, ref) in seen:
                 continue
             seen.add((at, ref))
-            target = None
-            for candidate in (claude_path.parent / ref, project_dir / base):
-                if candidate.exists():
-                    target = candidate
-                    break
+            target = resolve_doc_ref(ref, project_dir, claude_path.parent)
             if target is None:
                 blockers.append(f"{CLAUDE_MD} aponta para {at}{ref}, que não existe")
             elif at and (base not in AGENT_MAINTAINED or base == CONTEXT_LOG):
@@ -267,7 +265,7 @@ def main():
             base = Path(ref).name
             if base in (CONTEXT_MAP, CLAUDE_MD):
                 continue
-            if base not in files:
+            if base not in files and resolve_doc_ref(ref, project_dir, project_dir.resolve().parent) is None:
                 warnings.append(f"{CONTEXT_MAP} aponta para {ref}, que não existe")
 
     # Kit de contexto (.claude/, CONTEXT-MAP.md, tamanhos).

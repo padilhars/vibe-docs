@@ -114,13 +114,15 @@ Nesta ordem, antes de começar a próxima:
 1. Rode o comando de verificação e leia a saída. Tarefa com verificação falhando não está terminada.
 2. Confira a Definition of Done item a item.
 3. Marque a tarefa como concluída em `docs/BACKLOG.md`.
-4. Sobrescreva `docs/STATE.md` com a situação nova: tarefa em andamento, concluídas recentes, próximas, bloqueios, questões em aberto.
-5. Registre em `docs/LEARNINGS.md` o que esta tarefa ensinou e que a próxima sessão precisaria saber — ou nada, se nada. Siga as regras no topo daquele arquivo.
+4. Acrescente ao fim de `docs/archive/STATE-HISTORICO.md` uma entrada da tarefa (até 3 linhas) e sobrescreva `docs/STATE.md` só com: em andamento, concluídas recentes (máx. 5, uma linha cada), próximas, bloqueios, questões em aberto. O relato do que foi feito vai na mensagem de commit, nunca no `STATE.md`.
+5. Registre em `docs/LEARNINGS.md` o que esta tarefa ensinou e que a próxima sessão precisaria saber — uma linha curta, ou nada, se nada. Siga as regras no topo daquele arquivo.
 6. Acrescente uma linha a `docs/CONTEXT-LOG.md` (só então abra o arquivo), sem inventar o custo.
 7. Faça o commit, na convenção acima.
-8. Se foi a última tarefa da onda: rode `python scripts/vibe-docs/context_budget.py docs`, mostre o relatório e proponha podar `LEARNINGS.md` e as regras de `.claude/rules/`. Não poda sem a minha aprovação.
+8. Se foi a última tarefa da onda: rode `python scripts/vibe-docs/context_budget.py docs`, mostre o relatório e proponha promover itens do `LEARNINGS.md` para Convenções e apagar regras de `.claude/rules/` que não servem mais. Não apague nem promova sem a minha aprovação.
 
 Faça isso ao fim de cada tarefa, não ao fim da sessão: a sessão pode acabar sem aviso, e o que não foi gravado se perde.
+
+`STATE.md` e `LEARNINGS.md` têm teto (3 KB e 6 KB), imposto pelo hook `scripts/check-memory-size.py`. Se ele recusar, mova o excedente para `docs/archive/` na mesma hora, seguindo a mensagem dele. Mover não precisa da minha aprovação; apagar, sim.
 
 ## Ao encontrar um bug
 
@@ -175,6 +177,7 @@ Nenhum destes é carregado automaticamente. Abra o trecho, não o arquivo, quand
 - `docs/SETUP-RUNBOOK.md` — se algo no ambiente não funcionar como esperado.
 - `docs/PROJECT.md` — quando dois documentos discordarem, ou faltar uma decisão. Por ID ou seção, nunca inteiro.
 - `docs/SKILLS-RECOMENDADAS.md` — ferramentas opcionais para este projeto; instale só as que o usuário aprovar.
+- `docs/archive/STATE-HISTORICO.md` e `docs/archive/LEARNINGS-ARQUIVO.md` — quando precisar do detalhe de uma tarefa antiga ou de um aprendizado arquivado. Busque pelo `TASK-xxx` ou pela palavra-chave; nunca abra inteiro.
 
 [Liste só o que existe, e troque o gatilho genérico pelo específico deste projeto sempre que houver um.]
 

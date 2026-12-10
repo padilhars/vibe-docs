@@ -1,5 +1,25 @@
 # Changelog — Vibe-Docs
 
+## v3.4
+Memória com teto: `STATE.md` e `LEARNINGS.md` deixam de inchar. Motivo: no primeiro projeto que chegou longe na implementação, o que carregava em toda sessão chegou a 665 KB e foi podado à mão; uma semana depois, só esses dois somavam 212 KB de novo, cerca de 55 mil tokens antes da primeira pergunta. Os limites "cabe numa tela" e "até 60 linhas" estavam escritos no topo de cada arquivo e não seguraram nada. Detalhes em [docs/contexto-sob-demanda.md](docs/contexto-sob-demanda.md#memória-com-teto).
+
+**Por que os limites não seguravam, e o que mudou**
+- **O limite era só instrução**, conferida no fim da onda e sem impedir nada. Agora `scripts/check-memory-size.py` (kit de contexto) roda como hook do Claude Code: `PostToolUse` em `Write|Edit` recusa com código 2 quando um dos dois passa do teto, e a mensagem diz ao agente o que mover e para onde; `Stop` impede encerrar com um deles acima do teto (respeitando `stop_hook_active`). O mesmo script entra no comando de verificação e no CI.
+- **A medida era linhas**, e uma linha de aprendizado chegava a 2 mil caracteres. Agora o teto é em bytes: `STATE.md` até 3 KB, `LEARNINGS.md` até 6 KB, item de aprendizado de até ~200 caracteres.
+- **"Sobrescreva" não dizia para onde ia o detalhe**, e o agente guardava a narrativa no próprio estado. Agora cada coisa tem destino: relato da tarefa na mensagem de commit, resumo dela em `docs/archive/STATE-HISTORICO.md`, aprendizado de módulo na regra do módulo, o resto em `docs/archive/LEARNINGS-ARQUIVO.md`. O arquivo morto nasce com o projeto, nunca é importado e é consultado com busca.
+- **Acrescentar era automático e podar pedia aprovação.** Mover para o arquivo morto passou a ser parte da rotina, sem aprovação; a aprovação ficou para apagar de vez e para promover um item ao `CLAUDE.md` ou ao Blueprint.
+
+**Testado de verdade**: num repositório com os dois arquivos inchados, o Claude Code recebeu o pedido de acrescentar uma nota ao `STATE.md`; o hook recusou, o agente moveu o histórico para o arquivo morto e terminou com `STATE.md` em 0,9 KB e `LEARNINGS.md` em 0,8 KB. Como ele resumiu o que moveu, a mensagem do hook e os modelos do arquivo morto passaram a dizer que o texto vai como está.
+
+**Scripts**
+- `context_budget.py` e `handoff_check.py` medem os dois em bytes e **bloqueiam** acima do teto, sem o hook `PostToolUse` ligado ou sem o script; avisam sem o hook `Stop`, sem o arquivo morto e com item longo no `LEARNINGS.md`.
+- `handoff_check.py` exige que o `CLAUDE.md` cite o arquivo morto e resolve os caminhos `docs/archive/...` nos dois layouts.
+- `build_handoff_pack.py` leva `archive/` para `docs/archive/` e completa o arquivo morto e o script a partir dos modelos quando faltarem.
+- `project_status.py` mostra se o teto está ligado.
+- `tools/validate_skill.py` aceita caminho `scripts/...` que exista no kit (`assets/context-kit/`).
+
+**Projeto já em implementação**: pedir para conter a memória inchada roda o procedimento novo de "Migrar projeto existente": mede, cria o arquivo morto, move o excedente como está, instala o script e os hooks, ajusta a rotina do `CLAUDE.md` e mede de novo.
+
 ## v3.3
 Contexto sob demanda: os projetos gerados passam a nascer com uma arquitetura que impede o custo do Claude Code de crescer junto com o código. Motivo: no primeiro uso real, o contexto acumulava código, documentação, histórico e saídas de ferramentas, e cada pergunta pequena custava a janela inteira. Detalhes em [docs/contexto-sob-demanda.md](docs/contexto-sob-demanda.md).
 

@@ -14,6 +14,8 @@ Este passo transforma o pacote de documentação numa arquitetura de **contexto 
 | `.claude/rules/<módulo>.md` (regras por caminho) | `.claude/rules/` | Só quando o agente lê arquivo do módulo |
 | `.claude/agents/*.md` (subagents) | `.claude/agents/` | Contexto próprio; só o resumo volta |
 | `check-file-size.sh` | `scripts/` | Na verificação de cada tarefa |
+| `check-memory-size.py` (teto do `STATE.md` e do `LEARNINGS.md`) | `scripts/`, ligado como hook em `.claude/settings.json` | A cada edição desses dois arquivos, ao fim de cada resposta e na verificação |
+| Arquivo morto `STATE-HISTORICO.md` e `LEARNINGS-ARQUIVO.md` | `docs/archive/` | Nunca; consultado com busca |
 | Campos `Contexto:` e `Modo:` em cada tarefa do `BACKLOG.md` | `docs/BACKLOG.md` | Quando o agente abre a tarefa |
 | `.claude/skills/<rotina>/SKILL.md` (rotinas que se repetem) | `.claude/skills/` | Só a descrição fica no contexto; o corpo carrega ao usar |
 | `CONTEXT-LOG.md` (medição por tarefa) | `docs/CONTEXT-LOG.md` | Só para acrescentar uma linha e para o relatório (ver `context-log.md`) |
@@ -25,7 +27,7 @@ A regra de projeto: **a arquitetura funciona sem nenhuma ferramenta de terceiros
 
 | Camada | O que carrega | Quando | Orçamento |
 |---|---|---|---|
-| 0 — Sempre | `CLAUDE.md`, `STATE.md`, `LEARNINGS.md`, regras sem `paths` | Início de toda sessão | ≤ ~6 mil tokens somados |
+| 0 — Sempre | `CLAUDE.md`, `STATE.md`, `LEARNINGS.md`, regras sem `paths` | Início de toda sessão | ≤ ~6 mil tokens somados; `STATE.md` ≤ 3 KB e `LEARNINGS.md` ≤ 6 KB, por hook |
 | 1 — Por caminho | `.claude/rules/<módulo>.md` | O agente lê um arquivo do módulo | ≤ 60 linhas cada |
 | 2 — Por tarefa | Trechos de documento listados em `Contexto:` + `CONTEXT-MAP.md` | Início da tarefa | Só o trecho, nunca o documento inteiro |
 | 3 — Por subagent | Busca ampla, leitura de especificação, suíte de testes, revisão | Quando a tarefa exige volume | Contexto isolado; volta resumo |
@@ -154,6 +156,32 @@ O que vai no `CLAUDE.md` (curto) e o que vai para o `SETUP-RUNBOOK.md` (guia par
 - **Cache de prompt**: editar o `CLAUDE.md` no meio da sessão não tem efeito até `/clear`, e pausa longa faz a primeira mensagem reprocessar tudo; o guia do runbook diz para gravar o estado e abrir sessão nova em vez de retomar conversa grande.
 - **Filtrar saída** (opcional): hook que corta a saída do comando de teste. `assets/context-kit/scripts/filter-test-output.sh` é o modelo; o formato do hook e a variável do diretório do projeto mudam, então confira a documentação de hooks atual antes de ligar, e ajuste o padrão ao comando real. Com o `test-runner`, costuma ser dispensável.
 
+## Frente 6 — Memória com teto
+
+`STATE.md` e `LEARNINGS.md` são a única parte da camada 0 que o agente escreve, e escreve a cada tarefa. Tudo o mais na camada 0 só muda quando alguém decide; esses dois crescem sozinhos. No primeiro projeto que chegou longe na implementação, o que carregava em toda sessão chegou a 665 KB e foi podado à mão; uma semana depois, só esses dois somavam 212 KB de novo, cerca de 55 mil tokens em toda sessão — com as regras "cabe numa tela" e "até 60 linhas" escritas no topo de cada um.
+
+As quatro causas, e o que responde a cada uma:
+
+| Causa | Resposta |
+|---|---|
+| O limite era só instrução, conferida no fim da onda e sem impedir nada | Hook que recusa na hora da escrita |
+| A medida era linhas, e uma linha pode ter mil caracteres | Teto em bytes: `STATE.md` ≤ 3 KB, `LEARNINGS.md` ≤ 6 KB |
+| "Sobrescreva" sem dizer para onde vai o detalhe: o agente guardava a narrativa no estado para não perdê-la | Arquivo morto desde a primeira sessão e destino definido para cada coisa (relato → commit; resumo da tarefa → `STATE-HISTORICO.md`; aprendizado de módulo → regra do módulo) |
+| Acrescentar era automático e podar pedia aprovação | Mover para o arquivo morto faz parte da rotina, sem aprovação; aprovação só para apagar e para promover |
+
+**O que gerar:**
+
+1. `scripts/check-memory-size.py`, copiado de `assets/context-kit/scripts/`. Só biblioteca padrão do Python 3.8+. Os tetos são variáveis de ambiente com os padrões acima; mude-os só com motivo, e repita a mudança em `MEMORY_MAX_BYTES` de `scripts/_common.py` se o projeto usar os relatórios.
+2. Os dois hooks em `.claude/settings.json`, já no modelo `assets/context-kit/settings.json`:
+   - `PostToolUse` com matcher `Write|Edit|MultiEdit`: se o arquivo editado for um dos dois e passar do teto, sai com código 2 e a mensagem volta ao agente, dizendo o que mover e para onde;
+   - `Stop`: impede o agente de encerrar com um dos dois acima do teto — pega o que foi escrito por fora das ferramentas de edição. Respeita `stop_hook_active` para não entrar em laço.
+   
+   Confira o formato de hooks na documentação atual antes de ajustar (eventos, código de saída 2, `${CLAUDE_PROJECT_DIR}`).
+3. `python3 scripts/check-memory-size.py` no comando de verificação (`TEST-STRATEGY.md`) e, portanto, no CI: vale mesmo com os hooks desligados.
+4. `docs/archive/STATE-HISTORICO.md` e `docs/archive/LEARNINGS-ARQUIVO.md`, a partir dos modelos em `assets/context-kit/archive/`, com as regras no topo. Nunca importados com `@`; o `CLAUDE.md` os lista em "Documentação de referência" com a instrução de buscar, não abrir.
+
+`context_budget.py` e `handoff_check.py` bloqueiam se um dos dois passar do teto, se o hook `PostToolUse` não estiver ligado ou se o script não existir; `build_handoff_pack.py` completa o arquivo morto e o script a partir dos modelos quando faltarem.
+
 ## Skills do projeto: rotinas que se repetem
 
 Instruções de rotina que só valem para um tipo de tarefa (criar endpoint, criar migration, integrar com o gateway) não pertencem ao `CLAUDE.md`, que as carregaria em toda sessão. Viram skills de projeto em `.claude/skills/<rotina>/SKILL.md`: só a descrição fica no contexto; o corpo carrega quando a rotina é usada. Modelo em `assets/context-kit/skills/task-skill.template.md` (copie para `.claude/skills/<rotina>/SKILL.md`).
@@ -175,7 +203,7 @@ Os limites do kit são palpites; a medição diz se estão certos.
 ## Fechamento de onda (higiene)
 
 Contexto só encolhe se alguém o poda. Quando a última tarefa de uma onda termina, o `CLAUDE.md` manda rodar `python scripts/vibe-docs/context_budget.py docs` e propor ao usuário, sem executar sozinho:
-- cortar do `LEARNINGS.md` o que deixou de valer e promover para `Convenções` o que virou regra do projeto;
+- promover para `Convenções` o que virou regra do projeto e apagar do arquivo morto o que deixou de valer de vez (a poda do dia a dia não espera a onda: o hook a impõe a cada tarefa);
 - apagar regra de `.claude/rules/` que o modelo cumpre sozinho ou que a arquitetura já impõe (revisar também depois de troca de modelo);
 - dividir documento que passou de ~400 linhas e arquivo que está perto do teto;
 - resumir as linhas da onda no `CONTEXT-LOG.md` em uma só;
@@ -188,7 +216,7 @@ Rodada automática (agendamento, CI, lote de tarefas) sem alguém acompanhando p
 ## Verificação obrigatória ao terminar
 
 1. `scripts/context_budget.py <pasta>` — leia o relatório com o usuário (o que é carregado sempre, documentos acima do limite).
-2. `scripts/handoff_check.py <pasta>` — bloqueia sem `CONTEXT-MAP.md`, sem a seção "Como ler o projeto" no `CLAUDE.md`, com marcador `[[...]]` sobrando no kit ou com JSON inválido.
+2. `scripts/handoff_check.py <pasta>` — bloqueia sem `CONTEXT-MAP.md`, sem a seção "Como ler o projeto" no `CLAUDE.md`, com marcador `[[...]]` sobrando no kit, com JSON inválido, sem o hook de tamanho da memória ou com `STATE.md`/`LEARNINGS.md` acima do teto.
 3. `scripts/check_traceability.py <pasta>` — IDs do mapa e das regras por módulo existem no Blueprint.
 4. `scripts/build_handoff_pack.py <pasta> <saída>` — monta o repositório no layout final (`CLAUDE.md` e `.claude/` na raiz, documentos em `docs/`) para o usuário extrair.
 

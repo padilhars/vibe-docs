@@ -15,5 +15,30 @@
       "Read(./**/pnpm-lock.yaml)",
       "Read(./**/poetry.lock)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/scripts/check-memory-size.py\" --hook post",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/scripts/check-memory-size.py\" --hook stop",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

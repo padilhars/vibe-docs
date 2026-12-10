@@ -41,6 +41,7 @@ Fixar a skill no repositório fixa também a versão: todos usam a mesma até al
 - Cada release traz as notas extraídas do [CHANGELOG](https://github.com/padilhars/vibe-docs/blob/main/CHANGELOG.md). Leia antes de atualizar: mudanças de comportamento estão descritas com o motivo.
 - **Versão menor** (`v3.2 → v3.3`): ajustes e novos documentos. Blueprints existentes continuam válidos.
 - **Versão maior** (`v3.x → v4.0`): mudança de comportamento ou de estrutura que pede adaptação. As notas dizem o que fazer nos projetos em andamento.
+- **Vindo da v3.3 ou anterior com projeto em implementação:** peça à skill para conter a memória inchada. Ela instala o hook de tamanho do `STATE.md` e do `LEARNINGS.md` e cria o arquivo morto; sem isso, os dois voltam a crescer a cada tarefa.
 - **Vindo da v2.x:** o `PROJECT.md` continua válido. Regenere o `CLAUDE.md` dos projetos que já estão em implementação: o gerado antes da v3.2 importa a documentação inteira em toda sessão e não traz a rotina de fim de tarefa, o protocolo de bug nem o `LEARNINGS.md`.
 - Para atualizar no Claude.ai, envie o `.skill` novo pelo mesmo caminho. A versão anterior é substituída.
 - Para acompanhar lançamentos, use **Watch → Custom → Releases** no repositório do GitHub.

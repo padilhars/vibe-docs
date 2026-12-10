@@ -56,7 +56,7 @@ Regras de negócio (`BR-xx`), princípios não-negociáveis (seção 20), fluxos
 [decisão consciente sobre onde não vale investir — evita que um agente gere centenas de testes triviais de getter/setter]
 
 ## Comando de Verificação
-[o comando único que roda tudo e diz se está passando — é o que o agente executa antes de considerar uma tarefa concluída. Inclui a verificação de tamanho de arquivo (`scripts/check-file-size.sh`) quando o kit de contexto existe]
+[o comando único que roda tudo e diz se está passando — é o que o agente executa antes de considerar uma tarefa concluída. Inclui a verificação de tamanho de arquivo (`scripts/check-file-size.sh`) e o teto da memória do agente (`python3 scripts/check-memory-size.py`) quando o kit de contexto existe]
 
 ## Saída da Verificação
 [como a saída é mantida curta: reporter resumido da ferramenta de teste e, no contexto do agente, o subagent `test-runner` rodando a suíte inteira e devolvendo só as falhas (ver `context-architecture.md`). Registre aqui o comando do teste específico, que o `test-runner` também usa]

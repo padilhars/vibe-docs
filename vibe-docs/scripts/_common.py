@@ -47,6 +47,18 @@ TECH_TOKENS = {
 # Mantidos pelo agente de implementação: não levam frontmatter nem versão.
 AGENT_MAINTAINED = {"STATE.md", "LEARNINGS.md", "CONTEXT-LOG.md"}
 
+# Teto de tamanho, em bytes, dos dois arquivos importados com @ pelo CLAUDE.md.
+# Medido em bytes, não em linhas: uma "linha" de aprendizado pode ter 2 mil
+# caracteres. Os mesmos valores são o padrão de
+# assets/context-kit/scripts/check-memory-size.py (o hook que os impõe).
+MEMORY_MAX_BYTES = {"STATE.md": 3072, "LEARNINGS.md": 6144}
+
+# Arquivo morto: recebe o que sai do STATE.md e do LEARNINGS.md. Nunca importado.
+# Vive em archive/ na pasta do projeto e em docs/archive/ no repositório.
+ARCHIVE_DIR = "archive"
+ARCHIVE_FILES = {"STATE.md": "STATE-HISTORICO.md", "LEARNINGS.md": "LEARNINGS-ARQUIVO.md"}
+MEMORY_HOOK_SCRIPT = "check-memory-size.py"
+
 # Arquivos .md comuns numa pasta de projeto que não são documentos da skill.
 NOT_PROJECT_DOCS = {"README.md", "CHANGELOG.md", "LICENSE.md", "CONTRIBUTING.md"}
 
@@ -129,6 +141,24 @@ def project_files(project_dir: Path) -> dict:
     if claude is not None:
         files[CLAUDE_MD] = claude
     return files
+
+
+def resolve_doc_ref(ref: str, project_dir: Path, claude_dir=None):
+    """Arquivo a que uma referência como 'docs/archive/X.md' aponta, ou None.
+
+    O CLAUDE.md e o mapa já escrevem os caminhos finais (docs/...), mas durante
+    a documentação tudo está na pasta do projeto, com o arquivo morto em archive/.
+    """
+    rel = Path(ref)
+    parts = rel.parts[1:] if rel.parts and rel.parts[0] == "docs" else rel.parts
+    candidates = []
+    if claude_dir is not None:
+        candidates.append(Path(claude_dir) / rel)
+    candidates += [project_dir / Path(*parts) if parts else project_dir / rel, project_dir / rel.name]
+    for c in candidates:
+        if c.exists():
+            return c
+    return None
 
 
 def read(path: Path) -> str:

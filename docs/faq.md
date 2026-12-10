@@ -48,6 +48,10 @@ Peça para regenerá-lo. O formato anterior à v3.2 importava vários documentos
 
 Não. Ela pesquisa e recomenda, num documento com origem, licença e o que cada uma acessa. Instalar é decisão sua.
 
+### O `STATE.md` ou o `LEARNINGS.md` ficou enorme
+
+A partir da v3.4, um hook impede isso: acima de 3 KB e 6 KB, o agente recebe a recusa e move o excedente para `docs/archive/`, sem apagar nada. Projeto gerado antes disso não tem o hook. Peça à skill para conter a memória inchada: ela move o excedente como está, instala o hook e ajusta a rotina do `CLAUDE.md`. Podar só à mão dura uma semana.
+
 ### O Claude Code já tem memória. Para que o `LEARNINGS.md`?
 
 A memória automática fica na máquina de quem rodou a sessão. O `LEARNINGS.md` fica no repositório: é versionado, pode ser revisado e vale para qualquer pessoa ou máquina que continue o projeto.
