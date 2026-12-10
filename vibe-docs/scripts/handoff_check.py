@@ -10,7 +10,10 @@ agente precise adivinhar o que falta:
   - recorte do MVP (seção 4) e fase atual (seção 22) preenchidos;
   - princípios (seção 20) e Definition of Done (seção 21) decididos;
   - CLAUDE.md enxuto, com as rotinas de fim de tarefa e de bug, apontando só
-    para arquivos que existem e importando com @ apenas o que é pequeno.
+    para arquivos que existem e importando com @ apenas o que é pequeno;
+  - arquitetura de contexto: CONTEXT-MAP.md, regras de leitura no CLAUDE.md,
+    kit .claude/ válido (ver context_budget.py) e tarefas do backlog com o
+    campo Contexto.
 
 Funciona nos dois layouts: tudo numa pasta só, ou CLAUDE.md na raiz do
 repositório com o restante em docs/ (passe a pasta que contém o PROJECT.md).
@@ -32,6 +35,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import (  # noqa: E402
     AGENT_MAINTAINED,
     CLAUDE_MD,
+    CONTEXT_LOG,
+    CONTEXT_MAP,
     PROJECT_FILENAME,
     critical_pendencies,
     field_value,
@@ -39,6 +44,7 @@ from _common import (  # noqa: E402
     read,
     section_body,
 )
+import context_budget  # noqa: E402
 
 ESSENTIAL = {
     "CLAUDE.md": "contrato de comportamento que o Claude Code carrega sozinho",
@@ -55,6 +61,7 @@ RECOMMENDED = {
     "BUSINESS-RULES.md": "regras consolidadas para consulta",
     "API-SPEC.md": "contrato dos endpoints",
     "DEVELOPMENT-PLAN.md": "ordem de implementação",
+    "CONTEXT-LOG.md": "medição de custo de contexto por tarefa — sem ele os limites do kit seguem sendo palpite",
 }
 
 # Documento -> subseção da seção 19. Documento gerado com a área ainda PENDENTE
@@ -80,6 +87,19 @@ REQUIRED_ROUTINES = {
     "terminar cada tarefa": "a rotina de fim de tarefa (verificar, marcar no backlog, atualizar estado e aprendizados)",
     "encontrar um bug": "o protocolo de bug (teste que reproduz antes da correção)",
 }
+
+# Seções que o CLAUDE.md precisa trazer para o agente economizar contexto
+# (ver references/documents/context-architecture.md).
+REQUIRED_CONTEXT_RULES = {
+    "como ler o projeto": "as regras de leitura sob demanda (seção 'Como ler o projeto')",
+}
+RECOMMENDED_CONTEXT_RULES = {
+    "compact instructions": "'Compact instructions' — o que preservar ao compactar a conversa",
+}
+
+CRITICAL_WORDS = re.compile(r"PRINC-\d+|pagament|permiss|migration|webhook|CPF|dado pessoal|dados pessoais", re.IGNORECASE)
+
+TASK_LINE = re.compile(r"^\s*-\s*\[[ xX]\]\s*\*\*(TASK-\d+)\*\*")
 
 # Menção a um documento do projeto dentro do CLAUDE.md, com ou sem @.
 DOC_REFERENCE = re.compile(r"(@?)((?:[A-Za-z0-9_.-]+/)*[A-Z][A-Z0-9-]*\.md)\b")
@@ -174,6 +194,13 @@ def main():
             if marker not in low:
                 blockers.append(f"{CLAUDE_MD} não traz {what}")
 
+        for marker, what in REQUIRED_CONTEXT_RULES.items():
+            if marker not in low:
+                blockers.append(f"{CLAUDE_MD} não traz {what}")
+        for marker, what in RECOMMENDED_CONTEXT_RULES.items():
+            if marker not in low:
+                warnings.append(f"{CLAUDE_MD} não traz {what}")
+
         seen = set()
         for at, ref in DOC_REFERENCE.findall(content):
             base = Path(ref).name
@@ -187,12 +214,66 @@ def main():
                     break
             if target is None:
                 blockers.append(f"{CLAUDE_MD} aponta para {at}{ref}, que não existe")
-            elif at and base not in AGENT_MAINTAINED:
+            elif at and (base not in AGENT_MAINTAINED or base == CONTEXT_LOG):
                 size = len(read(target).splitlines())
                 warnings.append(
                     f"{CLAUDE_MD} importa @{ref} ({size} linhas) — arquivo importado com @ é carregado inteiro "
                     "em toda sessão; cite o caminho sem @ e diga quando lê-lo"
                 )
+
+    # Backlog: toda tarefa diz o que ler, onde tocar e com que modo executar.
+    if "BACKLOG.md" in files:
+        tasks, current = {}, None
+        for raw in read(files["BACKLOG.md"]).splitlines():
+            m = TASK_LINE.match(raw)
+            if m:
+                current = m.group(1)
+                tasks[current] = [raw]
+            elif current is not None:
+                tasks[current].append(raw)
+        sem_contexto, sem_modo, risco = [], [], []
+        for tid, block in tasks.items():
+            text = "\n".join(block)
+            if not re.search(r"^\s+-\s*Contexto\s*:", text, re.MULTILINE):
+                sem_contexto.append(tid)
+            modo = re.search(r"^\s+-\s*Modo\s*:\s*(.*)$", text, re.MULTILINE)
+            if not modo:
+                sem_modo.append(tid)
+            elif CRITICAL_WORDS.search(text.replace(modo.group(0), "")) and re.search(r"esfor[cç]o\s*leve|plano\s*n[aã]o", modo.group(1), re.IGNORECASE):
+                risco.append(tid)
+
+        def listing(ids):
+            return ", ".join(ids[:4]) + ("..." if len(ids) > 4 else "")
+
+        if sem_contexto:
+            warnings.append(
+                f"{len(sem_contexto)} de {len(tasks)} tarefa(s) do BACKLOG.md sem o campo 'Contexto:' "
+                f"({listing(sem_contexto)}) — sem ele o agente decide sozinho o que ler a cada tarefa"
+            )
+        if sem_modo:
+            warnings.append(
+                f"{len(sem_modo)} de {len(tasks)} tarefa(s) do BACKLOG.md sem o campo 'Modo:' "
+                f"({listing(sem_modo)}) — sem ele ninguém decide quando exigir plano ou mais esforço"
+            )
+        if risco:
+            warnings.append(
+                f"{len(risco)} tarefa(s) que tocam princípio, pagamento, permissão, migration, webhook ou dado pessoal "
+                f"estão com esforço leve ou plano não ({listing(risco)}) — nesses casos o erro de rumo sai caro"
+            )
+
+    # Mapa de contexto: toda referência a documento precisa existir.
+    if CONTEXT_MAP in files:
+        for at, ref in sorted(set(DOC_REFERENCE.findall(read(files[CONTEXT_MAP])))):
+            base = Path(ref).name
+            if base in (CONTEXT_MAP, CLAUDE_MD):
+                continue
+            if base not in files:
+                warnings.append(f"{CONTEXT_MAP} aponta para {ref}, que não existe")
+
+    # Kit de contexto (.claude/, CONTEXT-MAP.md, tamanhos).
+    ctx_blockers, ctx_warnings, _ = context_budget.analyze(project_dir)
+    blockers += ctx_blockers
+    warnings += ctx_warnings
 
     print(f"📁 Projeto: {project_dir}\n")
     print(f"Documentos presentes: {len(files)}")

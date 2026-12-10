@@ -35,10 +35,13 @@ vibe-docs/
 │   └── documents/
 │       ├── _shared-rules.md      regras de todo derivado
 │       ├── deepening.md          ordem de checagem e lacunas
+│       ├── context-architecture.md  camadas, CONTEXT-MAP, subagents, skills de projeto
+│       ├── context-log.md        CONTEXT-LOG.md
 │       └── <tipo>.md × 23        um gerador por documento
-├── scripts/                      6 verificadores + _common.py (módulo compartilhado)
+├── scripts/                      verificadores, relatórios e montagem do pacote + _common.py
 └── assets/
-    └── project-template.md       esqueleto do PROJECT.md
+    ├── project-template.md       esqueleto do PROJECT.md
+    └── context-kit/              settings, hooks, scripts, subagents, regras e template de skill (copiados para o projeto)
 ```
 
 ## Decisões de projeto
@@ -47,6 +50,8 @@ vibe-docs/
 - **Scripts para o que é determinístico.** Rastreabilidade, versão e cobertura não dependem da memória da conversa.
 - **Toda verificação presa a um momento do fluxo.** Um script que ninguém manda rodar não roda. Cada um tem gatilho na rotina de fechamento de documento, no fluxo de alteração ou na retomada.
 - **Uma verificação dinâmica além das estáticas.** A simulação de uso real narra o sistema no tempo e pega o que leitura de documento não pega.
+- **A base não depende de terceiros.** O kit de contexto funciona só com recursos do Claude Code; Graphify, claude-mem e Ponytail são avaliados e dependem de aprovação.
+- **Limite que importa vira configuração ou script.** Leitura bloqueada em `settings.json` e tamanho de arquivo em `check-file-size.sh`; instrução em `CLAUDE.md` não é imposição.
 - **Um só lugar para o que os scripts compartilham.** Padrão de ID, leitura de seção e localização do `CLAUDE.md` vivem em `scripts/_common.py`.
 - **Um gerador por tipo, regras comuns separadas.** Evita repetir as mesmas regras 23 vezes e mantém cada arquivo pequeno.
 - **Tipos parecidos mesclados.** Vision e Scope estão no PRD; Journeys, IA e telas, no UX Spec; Dev Tasks, no Backlog.

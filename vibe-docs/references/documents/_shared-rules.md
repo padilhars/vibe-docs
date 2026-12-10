@@ -115,6 +115,10 @@ Antes de subir a versão, confirme que as decisões novas do Blueprint desde a v
 
 Atenção especial a documento criado antes de uma regra existir: ele nunca a recebeu por nenhuma cascata, porque não existia quando a decisão foi tomada. É o caso que mais escapa, e é o que `scripts/check_coverage.py` detecta.
 
+## Documento é lido por trechos
+
+Quem consome estes documentos — sobretudo o Claude Code — raramente deveria lê-los inteiros: acha o trecho pelo ID ou pelo título e lê só ele. Escreva para isso: títulos estáveis e descritivos, um ID por regra/entidade/endpoint, cada seção compreensível sem a vizinha. Documento que passa de ~400 linhas pode ser dividido por módulo em partes (`NOME-MODULO.md`), com o principal como índice; ver `context-architecture.md`. Não renumere IDs ao dividir.
+
 ## A documentação também deve encolher
 
 O viés natural de todo processo documental é só acrescentar: cada rodada adiciona uma seção, um aviso, um caso particular. O resultado é um conjunto que fica mais completo e menos lido — e documento que ninguém lê é pior que documento inexistente, porque quem o consulta confia nele.

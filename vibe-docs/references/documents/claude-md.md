@@ -38,9 +38,11 @@ Os scripts aceitam os dois momentos: antes de mover, encontram os documentos na 
 
 O `CLAUDE.md` é normalmente o último documento do pipeline, e é quando as seções 20 (Princípios), 21 (Definition of Done e Convenções) e 22 (Fase Atual) precisam estar resolvidas — elas entram aqui por extenso, e um contrato que diz `PENDENTE` onde deveria dizer o que fazer é quase inútil para o agente. Se ainda estiverem em aberto, resolva-as antes (ver `deepening.md`), com o mesmo mecanismo de palpite embutido de sempre.
 
-## Gere o STATE.md e o LEARNINGS.md junto
+## Gere o STATE.md, o LEARNINGS.md, o CONTEXT-LOG.md e o kit de contexto junto
 
-O `CLAUDE.md` importa os dois e manda atualizá-los a cada tarefa, então os três nascem juntos no fim do pipeline — apontar para um arquivo inexistente é pior que não ter a instrução. Ver `state.md` e `learnings.md`.
+O `CLAUDE.md` importa os dois primeiros e manda atualizá-los a cada tarefa, então os três nascem juntos no fim do pipeline — apontar para um arquivo inexistente é pior que não ter a instrução. Ver `state.md`, `learnings.md` e `context-log.md` (o terceiro nunca é importado com `@`).
+
+As seções "Como ler o projeto" e "Compact instructions" apontam para o `CONTEXT-MAP.md`, o `Contexto:` das tarefas e os subagents do kit: gere-os na mesma rodada (ver `context-architecture.md`). Instrução que aponta para arquivo inexistente é pior que não ter a instrução.
 
 ## Insumos necessários
 Idealmente todos os documentos já gerados. Os essenciais pra implementação autônoma são Architecture, Backlog, Test Strategy e Setup & Runbook; se faltar algum, avise antes de gerar. Data Model, Business Rules, API Spec e Development Plan são recomendados — cite só os que existem.
@@ -74,6 +76,8 @@ Diferente dos documentos derivados, o `CLAUDE.md` **não leva bloco de metadados
 
 [Nomenclatura, estrutura de pastas, padrão de commit e branch — só o que o agente precisa seguir ao escrever código. Da seção 21 do Blueprint.]
 
+- Arquivo de código: alvo de [N] linhas, teto de [M]; acima do teto a verificação falha. Divida por responsabilidade antes de concluir a tarefa. [valores da seção 21; ver `context-architecture.md`]
+
 ## Definition of Done
 
 [O que precisa ser verdade antes de considerar qualquer tarefa concluída. Da seção 21 do Blueprint.]
@@ -85,7 +89,23 @@ O estado da implementação e os aprendizados das sessões anteriores estão aba
 @docs/STATE.md
 @docs/LEARNINGS.md
 
-Retome pela tarefa em "Em andamento". Se não houver, pegue a primeira de "Próximas". Uma tarefa por vez.
+Retome pela tarefa em "Em andamento". Se não houver, pegue a primeira de "Próximas". Uma tarefa por vez. Abra a tarefa em `docs/BACKLOG.md` e leia só o que o campo `Contexto:` dela lista. Se o `Modo:` dela diz `plano sim`, apresente o plano (arquivos que vai tocar, abordagem, riscos) e espere minha aprovação antes de editar qualquer arquivo.
+
+## Como ler o projeto (economia de contexto)
+
+Contexto é o recurso escasso: tudo que você lê fica na conversa e é reenviado a cada passo.
+
+1. Comece pelo campo `Contexto:` da tarefa. Precisando de mais, abra `docs/CONTEXT-MAP.md` para saber onde está — não explore.
+2. Nunca abra um documento inteiro: ache o trecho com busca (pelo ID, como `BR-04`, ou pelo título) e leia só ele, com `offset` e `limit`.
+3. Nunca abra `docs/PROJECT.md` inteiro. Consulte-o por ID ou seção, só quando dois documentos discordarem ou faltar uma decisão.
+4. Delegue o que gera volume: busca ampla no código ("onde fica X?", "como Y funciona hoje?") ao subagent `Explore`; trecho de especificação ao `spec-reader`; suíte completa ao `test-runner`; conferência de regras ao `rules-reviewer`. A saída longa fica no subagent; só o resumo volta.
+5. Arquivo de código acima do teto de tamanho: leia o trecho, não o arquivo. Se a tarefa exige alterá-lo, dividir o arquivo vem antes, como tarefa própria.
+6. Não releia o que já leu nesta sessão. Build, dependências, lockfiles e `.env` têm leitura bloqueada: não tente contornar.
+7. Terminou a tarefa (rotina abaixo), `/clear`. Uma tarefa por sessão.
+
+## Compact instructions
+
+Ao compactar a conversa, preserve: o ID da tarefa atual e seu critério de pronto, os arquivos já alterados, a saída da última falha de teste, as decisões tomadas e as dúvidas em aberto. Descarte o texto de documentos lidos e os resultados de busca.
 
 ## Ao terminar cada tarefa
 
@@ -96,7 +116,9 @@ Nesta ordem, antes de começar a próxima:
 3. Marque a tarefa como concluída em `docs/BACKLOG.md`.
 4. Sobrescreva `docs/STATE.md` com a situação nova: tarefa em andamento, concluídas recentes, próximas, bloqueios, questões em aberto.
 5. Registre em `docs/LEARNINGS.md` o que esta tarefa ensinou e que a próxima sessão precisaria saber — ou nada, se nada. Siga as regras no topo daquele arquivo.
-6. Faça o commit, na convenção acima.
+6. Acrescente uma linha a `docs/CONTEXT-LOG.md` (só então abra o arquivo), sem inventar o custo.
+7. Faça o commit, na convenção acima.
+8. Se foi a última tarefa da onda: rode `python scripts/vibe-docs/context_budget.py docs`, mostre o relatório e proponha podar `LEARNINGS.md` e as regras de `.claude/rules/`. Não poda sem a minha aprovação.
 
 Faça isso ao fim de cada tarefa, não ao fim da sessão: a sessão pode acabar sem aviso, e o que não foi gravado se perde.
 
@@ -137,23 +159,26 @@ Para contradição que não toca regra de negócio (uma convenção de nome dive
 - Refatorar o que a tarefa não pediu, ainda que o código pareça melhorável — proponha separadamente.
 - Validar só no cliente. Toda regra de negócio é verificada no servidor, mesmo quando a interface já impede.
 - Instalar skill, plugin ou ferramenta que o usuário não aprovou.
+- Deixar arquivo de código acima do teto de tamanho, ou contornar o limite com o `.size-allowlist`: a catraca só registra legado existente.
 
 ## Documentação de referência
 
-Nenhum destes é carregado automaticamente. Abra quando a situação ao lado acontecer:
+Nenhum destes é carregado automaticamente. Abra o trecho, não o arquivo, quando a situação ao lado acontecer:
 
-- `docs/BACKLOG.md` — para saber o que fazer a seguir e o critério de pronto de cada tarefa.
+- `docs/CONTEXT-MAP.md` — antes de explorar: diz o que abrir para cada tipo de tarefa e em que módulo cada coisa mora.
+- `docs/BACKLOG.md` — para saber o que fazer a seguir, o critério de pronto e o contexto de cada tarefa.
 - `docs/ARCHITECTURE.md` — antes de criar um componente novo, escolher biblioteca ou mexer em [pontos sensíveis deste projeto].
 - `docs/DATA-MODEL.md` — antes de criar ou alterar qualquer tabela ou campo.
 - `docs/BUSINESS-RULES.md` — ao implementar qualquer validação ou comportamento condicional.
 - `docs/API-SPEC.md` — antes de criar ou alterar um endpoint.
 - `docs/TEST-STRATEGY.md` — antes de escrever um teste, pra saber o nível certo e o que não vale testar.
 - `docs/SETUP-RUNBOOK.md` — se algo no ambiente não funcionar como esperado.
-- `docs/PROJECT.md` — quando dois documentos discordarem, ou faltar uma decisão.
-- `docs/SKILLS-RECOMENDADAS.md` — skills opcionais para este projeto; instale só as que o usuário aprovar.
+- `docs/PROJECT.md` — quando dois documentos discordarem, ou faltar uma decisão. Por ID ou seção, nunca inteiro.
+- `docs/SKILLS-RECOMENDADAS.md` — ferramentas opcionais para este projeto; instale só as que o usuário aprovar.
 
 [Liste só o que existe, e troque o gatilho genérico pelo específico deste projeto sempre que houver um.]
-```
+
+**Ferramentas de contexto instaladas** (só depois de o usuário aprovar e instalar; ver `skills-recommendation.md`): [uma linha de uso por ferramenta, ex.: "Para perguntas de estrutura do código, consulte o grafo com `graphify query` antes de varrer arquivos." Se nenhuma foi instalada, apague este parágrafo — o `CLAUDE.md` nunca manda instalar.]
 
 ## De onde vem cada seção
 
@@ -161,7 +186,8 @@ Nenhum destes é carregado automaticamente. Abra quando a situação ao lado aco
 |---|---|
 | Comandos | `SETUP-RUNBOOK.md` e o comando de verificação do `TEST-STRATEGY.md` |
 | Regras invioláveis | Seção 20 do Blueprint |
-| Convenções, Definition of Done | Seção 21 do Blueprint |
+| Convenções, Definition of Done | Seção 21 do Blueprint (inclui os limites de tamanho de arquivo) |
+| Como ler o projeto, Compact instructions | Fixas — entram em todo projeto; ajuste só os nomes dos subagents que o kit gerou (ver `context-architecture.md`) |
 | Limites de escopo | Seção 22 (Fase Atual) e o campo "Recorte do MVP" da seção 4 — nunca o `MVP.md` diretamente |
 | Ao começar uma sessão, Ao terminar cada tarefa, Ao encontrar um bug, Quando os documentos discordam, Nunca faça | Fixas — entram em todo projeto como estão no template, ajustando só comandos e caminhos |
 
@@ -179,7 +205,7 @@ Lembre que o `CLAUDE.md` é contexto, não imposição: o agente pode deixar de 
 
 ## Verificação obrigatória ao terminar
 
-Rode `scripts/check_coverage.py <pasta-do-projeto>` e `scripts/handoff_check.py <pasta-do-projeto>` antes de entregar. O primeiro confere se todo princípio do Blueprint está escrito aqui; o segundo confere tamanho, rotinas, imports com `@` indevidos e referências a arquivos que não existem. Resolva o que apontarem antes de considerar o documento pronto.
+Rode `scripts/check_coverage.py <pasta-do-projeto>`, `scripts/handoff_check.py <pasta-do-projeto>` e `scripts/context_budget.py <pasta-do-projeto>` antes de entregar. O primeiro confere se todo princípio do Blueprint está escrito aqui; o segundo confere tamanho, rotinas, imports com `@` indevidos e referências a arquivos que não existem. Resolva o que apontarem antes de considerar o documento pronto.
 
 ## Regras específicas
 

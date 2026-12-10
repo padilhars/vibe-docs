@@ -13,6 +13,9 @@ Funcionalidades, entidades, arquitetura (se já gerada) — dependências técni
 
 ## Ondas
 
+### Onda 0 — Preparar a base (só se partir de código existente)
+[quando o código atual tem arquivos acima do teto de tamanho ou módulos sem fronteira (ver "Arquivos grandes" em `concept/existing-codebase.md`): testes de caracterização do que vai ser dividido, divisão dos arquivos mais pesados e fronteira dos módulos que as ondas seguintes vão tocar. Não é reescrita: só o suficiente para que cada tarefa leia e altere uma pasta. O legado que ficar de fora entra no `.size-allowlist`, que não deixa crescer]
+
 ### Onda 1 — Esqueleto funcional
 [uma fatia vertical fina que atravessa o sistema inteiro de ponta a ponta e já roda: o setup mínimo, a autenticação, **uma** funcionalidade simples completa (da interface ao banco), os testes dela e o deploy. Não é a camada de infraestrutura inteira — é o caminho mais curto até algo que funciona de verdade em produção]
 
@@ -44,7 +47,9 @@ Esta é a diferença mais importante entre um plano para um time humano e um pla
 
 Construir "toda a fundação" primeiro — modelo de dados completo, todas as camadas, nenhuma funcionalidade pronta — deixa o agente sem nenhum exemplo real de como este projeto faz as coisas. Ele então inventa os padrões: nomeia do jeito que acha melhor, estrutura o tratamento de erro à sua maneira, escolhe um formato de teste. Cada funcionalidade seguinte inventa de novo, e o resultado é um código coerente em cada parte e inconsistente no todo.
 
-Uma fatia vertical fina resolve isso: depois dela existe, no próprio repositório, um exemplo funcionando de endpoint, de validação, de acesso a dados, de teste e de deploy. A partir daí o agente copia padrões reais em vez de inventá-los — e divergir passa a ser visível na revisão, porque há um padrão com que comparar.
+Uma fatia vertical fina resolve isso: depois dela existe, no próprio repositório, um exemplo funcionando de endpoint, de validação, de acesso a dados, de teste e de deploy. Ela também cria o **módulo de referência** do contexto sob demanda: a primeira pasta de módulo com interface pública, a regra por caminho (`.claude/rules/<módulo>.md`) preenchida com o arquivo-exemplo real, e o `CONTEXT-MAP.md` completado com caminhos reais. Os módulos seguintes copiam esse molde.
+
+A partir daí o agente copia padrões reais em vez de inventá-los — e divergir passa a ser visível na revisão, porque há um padrão com que comparar.
 
 Escolha para essa fatia a funcionalidade mais simples que ainda atravesse todas as camadas. A mais importante costuma ser a mais complexa, e complexidade aqui atrapalha: o objetivo desta onda é estabelecer o padrão, não entregar valor.
 

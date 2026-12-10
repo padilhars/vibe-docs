@@ -11,7 +11,7 @@ O Claude Code mantém uma memória automática própria, mas ela fica na máquin
 
 ## O risco, e as regras que o evitam
 
-Um arquivo de aprendizados sem disciplina vira diário: cresce a cada sessão, ninguém lê, e passa a contradizer os documentos. Como ele é importado com `@` pelo `CLAUDE.md` — carregado inteiro em toda sessão — crescer sem limite custa contexto em todas elas. As regras abaixo vão escritas no topo do próprio arquivo, porque quem o mantém é o agente de implementação, que não lê esta skill.
+Um arquivo de aprendizados sem disciplina vira diário: cresce a cada sessão, ninguém lê, e passa a contradizer os documentos. Como ele é importado com `@` pelo `CLAUDE.md` — carregado inteiro em toda sessão — crescer sem limite custa contexto em todas elas. Por isso o limite é curto (60 linhas) e o que é específico de um módulo mora na regra do módulo, que só carrega quando alguém mexe nele. As regras abaixo vão escritas no topo do próprio arquivo, porque quem o mantém é o agente de implementação, que não lê esta skill.
 
 ## Estrutura obrigatória
 
@@ -22,7 +22,8 @@ Um arquivo de aprendizados sem disciplina vira diário: cresce a cada sessão, n
 - Registre só o que uma próxima sessão precisaria saber e não descobriria lendo o código ou os documentos de docs/.
 - Uma linha por aprendizado, na seção certa. Sem data, sem narrativa de como foi descoberto.
 - Antes de acrescentar, veja se já existe um item sobre o assunto: atualize-o em vez de criar outro.
-- Limite: 100 linhas. Ao chegar perto, corte o que deixou de valer e junte o que se repete.
+- Limite: 60 linhas (este arquivo é carregado em toda sessão). Ao chegar perto, corte o que deixou de valer e junte o que se repete.
+- Aprendizado que vale só para um módulo vai para `.claude/rules/<módulo>.md`, seção "Aprendizados" (carrega só quando se mexe no módulo), se essa regra existir.
 - Decisão de negócio não entra aqui: pergunte ao usuário, e a resposta vai para docs/PROJECT.md.
 - Onde a implementação está não entra aqui: é docs/STATE.md.
 - Se um item contradiz um documento de docs/, o documento vence; avise o usuário sobre a divergência.

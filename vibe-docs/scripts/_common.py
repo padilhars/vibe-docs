@@ -18,6 +18,15 @@ from pathlib import Path
 
 PROJECT_FILENAME = "PROJECT.md"
 CLAUDE_MD = "CLAUDE.md"
+CONTEXT_MAP = "CONTEXT-MAP.md"
+CONTEXT_LOG = "CONTEXT-LOG.md"
+
+# Documentos que, passando do tamanho, podem ser divididos em partes
+# (<NOME>-<MODULO>.md na mesma pasta). Para a verificação de cobertura, as
+# partes contam como o documento principal.
+SPLITTABLE_DOCS = {
+    "BUSINESS-RULES.md", "DATA-MODEL.md", "API-SPEC.md", "TEST-STRATEGY.md", "BACKLOG.md",
+}
 
 # PREFIXO-NUMERO delimitado: "BR-10" não casa dentro de "BR-100" nem de "XBR-10".
 ID_PATTERN = re.compile(r"(?<![A-Za-z0-9-])([A-Z]{1,6}-\d{1,4})(?!\d)")
@@ -36,7 +45,7 @@ TECH_TOKENS = {
 }
 
 # Mantidos pelo agente de implementação: não levam frontmatter nem versão.
-AGENT_MAINTAINED = {"STATE.md", "LEARNINGS.md"}
+AGENT_MAINTAINED = {"STATE.md", "LEARNINGS.md", "CONTEXT-LOG.md"}
 
 # Arquivos .md comuns numa pasta de projeto que não são documentos da skill.
 NOT_PROJECT_DOCS = {"README.md", "CHANGELOG.md", "LICENSE.md", "CONTRIBUTING.md"}
@@ -124,6 +133,56 @@ def project_files(project_dir: Path) -> dict:
 
 def read(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace")
+
+
+def doc_text_with_parts(files: dict, name: str):
+    """Texto de um documento somado ao de suas partes (NOME-MODULO.md), ou None.
+
+    Documento grande pode ser dividido em partes; para conferir cobertura de ID,
+    o índice e as partes valem como um documento só.
+    """
+    stem = name[:-3]
+    parts = [
+        read(p) for n, p in sorted(files.items())
+        if n == name or (name in SPLITTABLE_DOCS and n.startswith(stem + "-") and n.endswith(".md"))
+    ]
+    return "\n".join(parts) if parts else None
+
+
+def locate_kit_root(project_dir: Path):
+    """Pasta que contém o .claude/ do projeto: a própria pasta ou, no layout
+    final (documentos em docs/), a pasta acima. None se não existir."""
+    for candidate in (project_dir, project_dir.resolve().parent):
+        if (candidate / ".claude").is_dir():
+            return candidate
+    return None
+
+
+def split_frontmatter(text: str):
+    """(campos, corpo) de um arquivo com cabeçalho YAML simples.
+
+    Entende 'chave: valor' e listas '- item' sob uma chave. Não é um parser YAML
+    completo: serve para os cabeçalhos curtos de regras e subagents.
+    """
+    if not text.lstrip().startswith("---"):
+        return {}, text
+    lines = text.lstrip().splitlines()
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    if end is None:
+        return {}, text
+    fields, key = {}, None
+    for raw in lines[1:end]:
+        if re.match(r"^\s*-\s+", raw) and key:
+            fields.setdefault(key, [])
+            if isinstance(fields[key], list):
+                fields[key].append(re.sub(r"^\s*-\s+", "", raw).strip().strip("\"'"))
+            continue
+        m = re.match(r"^([A-Za-z_][\w-]*)\s*:\s*(.*)$", raw)
+        if m:
+            key = m.group(1)
+            val = m.group(2).strip()
+            fields[key] = val if val else []
+    return fields, "\n".join(lines[end + 1:])
 
 
 def critical_pendencies(blueprint_lines) -> list:

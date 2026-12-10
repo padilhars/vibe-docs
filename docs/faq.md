@@ -55,3 +55,15 @@ A memória automática fica na máquina de quem rodou a sessão. O `LEARNINGS.md
 ### A skill avalia se vale a pena construir o sistema?
 
 Não, por design. A decisão de construir é anterior à conversa. Restrições técnicas sérias encontradas na pesquisa viram risco na seção 14, não objeção ao projeto.
+
+### Meu projeto já foi documentado. Preciso refazer tudo para ter o contexto sob demanda?
+
+Não. Peça *"migrar para contexto sob demanda"*: a skill mede o que carrega hoje, gera o mapa e o kit, acrescenta `Contexto:` e `Modo:` às tarefas e ajusta o `CLAUDE.md`, sem refazer o Concept nem alterar o Blueprint. Veja [Contexto sob demanda](contexto-sob-demanda.md).
+
+### O kit de contexto exige Graphify, claude-mem ou Ponytail?
+
+Não. A base usa só recursos do Claude Code. As três ferramentas são avaliadas em todo projeto e só entram com a sua aprovação; o claude-mem não é recomendado por padrão quando há dado pessoal ou sensível.
+
+### Os limites de tamanho (300/500 linhas, 6 mil tokens) são regra?
+
+São palpites iniciais, ajustáveis na conversa. O `CONTEXT-LOG.md` serve para medir: se as tarefas voltam refeitas, o contexto está curto demais.
